@@ -1,0 +1,632 @@
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background: #080c14; color: #e8eaf0; font-family: system-ui, sans-serif; direction: rtl; }
+
+.store { padding: 20px 16px 60px; max-width: 1100px; margin: 0 auto; }
+.hdr { text-align:center; padding: 30px 0 24px; }
+.hdr h1 { font-size: clamp(2rem, 6vw, 4rem); font-weight: 900; letter-spacing: -2px; line-height:1; }
+.g1 { background: linear-gradient(135deg,#ff6b2b,#ffaa70); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.g2 { background: linear-gradient(135deg,#3b82f6,#93c5fd); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.sub { color: rgba(232,234,240,.5); font-size: .9rem; margin-top: 8px; }
+
+.nav { display:flex; gap:6px; flex-wrap:wrap; margin: 16px 0; }
+.nbtn { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 100px; padding: 6px 14px; font-size: .75rem; font-weight: 700; color: rgba(232,234,240,.6); cursor: pointer; transition: all .2s; }
+.nbtn:hover, .nbtn.on { background: #3b82f6; border-color: #3b82f6; color: white; }
+
+.section { margin-bottom: 48px; }
+.sec-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.07); display:flex; align-items:center; gap:10px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 14px; }
+
+.card { background: #0e1420; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; overflow: hidden; cursor: pointer; transition: transform .2s, box-shadow .2s, border-color .2s; }
+.card:hover { transform: translateY(-5px); }
+
+.card-thumb { height: 150px; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+.card-body { padding: 12px 14px 14px; }
+.card-cat { font-size: .65rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; }
+.card-name { font-size: .85rem; font-weight: 700; line-height: 1.4; color: #e8eaf0; }
+.card-age { font-size: .7rem; color: rgba(232,234,240,.4); margin-top: 6px; background: rgba(255,255,255,.05); display:inline-block; padding: 2px 8px; border-radius: 100px; }
+
+.badge-new { position:absolute; top:8px; left:8px; z-index:3; background: linear-gradient(135deg,#ff6b2b,#ff4500); color:white; font-size:.6rem; font-weight:900; padding:2px 8px; border-radius:100px; letter-spacing:1px; }
+
+/* 3D SVG container */
+.svg3d { width: 100%; height: 150px; display:block; }
+</style>
+
+<div class="store">
+  <div class="hdr">
+    <h1><span class="g1">DIY</span><span class="g2"> LAB</span></h1>
+    <p class="sub">ערכות אלקטרוניקה, רובוטיקה ויצירה לילדים</p>
+  </div>
+
+  <div class="nav" id="nav">
+    <button class="nbtn on" onclick="setCat('all',this)">הכל</button>
+    <button class="nbtn" onclick="setCat('electronics',this)">⚡ אלקטרוניקה</button>
+    <button class="nbtn" onclick="setCat('robotics',this)">🤖 רובוטיקה</button>
+    <button class="nbtn" onclick="setCat('wood',this)">🪵 עץ</button>
+    <button class="nbtn" onclick="setCat('science',this)">🔬 מדע</button>
+    <button class="nbtn" onclick="setCat('art',this)">🎨 יצירה</button>
+  </div>
+
+  <div id="content"></div>
+</div>
+
+<script>
+const cats = {
+  electronics: {
+    name: 'אלקטרוניקה ולחמה', icon: '⚡', accent: '#ff6b2b', bg: '#1a0d00',
+    products: [
+      {name:'ערכת שעון LED DIY ללחמה', age:'10+', shape:'clock'},
+      {name:'ערכת FM רדיו ללחמה', age:'12+', shape:'radio'},
+      {name:'ערכת עין חרק Weevil Eye', age:'10+', shape:'eye', isNew:true},
+      {name:'ערכת קוביית LED 4x4x4', age:'12+', shape:'ledcube'},
+      {name:'סליל טסלה מיני DIY', age:'14+', shape:'tesla'},
+      {name:'ערכת גלאי מתכות Arduino', age:'12+', shape:'detector'},
+      {name:'ערכת מגבר אודיו DIY', age:'12+', shape:'amp'},
+      {name:'שלט LED גולל DIY', age:'10+', shape:'ledscroll'},
+    ]
+  },
+  robotics: {
+    name: 'רובוטיקה ותכנות', icon: '🤖', accent: '#00e5a0', bg: '#001a10',
+    products: [
+      {name:'רובוט מכונית 4WD Arduino', age:'10+', shape:'car'},
+      {name:'רובוט ציור קיר — פלוטר', age:'12+', shape:'plotter', isNew:true},
+      {name:'זרוע רובוטית Arduino', age:'12+', shape:'arm'},
+      {name:'רובוט עוקב קו', age:'10+', shape:'linebot'},
+      {name:'ערכת מתחיל Arduino', age:'10+', shape:'arduino'},
+      {name:'ערכת Raspberry Pi', age:'12+', shape:'rpi'},
+      {name:'רובוט עכביש Hexapod', age:'12+', shape:'spider'},
+      {name:'מכונת לייזר CNC', age:'14+', shape:'cnc'},
+    ]
+  },
+  wood: {
+    name: 'עץ ומכאניקה', icon: '🪵', accent: '#e8a847', bg: '#1a1200',
+    products: [
+      {name:'גרמופון עץ תלת-ממדי', age:'12+', shape:'gramophone', isNew:true},
+      {name:'מנוע קיטור מעץ', age:'12+', shape:'steam'},
+      {name:'שעון גלגלי שיניים מעץ', age:'12+', shape:'gearclock'},
+      {name:'מסלול כדורים מעץ', age:'8+', shape:'marble'},
+      {name:'מטוס מדחף מעץ', age:'8+', shape:'plane'},
+      {name:'עגורן בנייה מעץ', age:'10+', shape:'crane'},
+      {name:'מחפר הידרולי מעץ', age:'10+', shape:'excavator'},
+      {name:'ערכת ירי מטרה STEM', age:'8+', shape:'target', isNew:true},
+    ]
+  },
+  science: {
+    name: 'מדע וניסויים', icon: '🔬', accent: '#a78bfa', bg: '#100820',
+    products: [
+      {name:'ערכת ניסויי כימיה', age:'8+', shape:'chemistry'},
+      {name:'ערכת גידול קריסטלים', age:'8+', shape:'crystal'},
+      {name:'ערכת הר געש DIY', age:'6+', shape:'volcano'},
+      {name:'דגם מערכת השמש', age:'6+', shape:'solar'},
+      {name:'טלסקופ מתחיל', age:'6+', shape:'telescope'},
+      {name:'מיקרוסקופ מתחיל', age:'8+', shape:'microscope'},
+      {name:'ערכת DNA', age:'10+', shape:'dna'},
+      {name:'מכונית סולארית DIY', age:'6+', shape:'solarcar'},
+    ]
+  },
+  art: {
+    name: 'אמנות ויצירה', icon: '🎨', accent: '#f472b6', bg: '#1a0812',
+    products: [
+      {name:'עט הדפסה תלת-ממדית', age:'8+', shape:'3dpen'},
+      {name:'ערכת שרף UV', age:'10+', shape:'resin'},
+      {name:'ערכת Makey Makey', age:'8+', shape:'makey'},
+      {name:'ערכת פגבורד חרוזים', age:'6+', shape:'perler'},
+      {name:'ערכת טאי-דאי', age:'6+', shape:'tiedye'},
+      {name:'ערכת חימר לייבוש', age:'6+', shape:'clay'},
+      {name:'ערכת טרריום זכוכית', age:'8+', shape:'terrarium'},
+      {name:'ערכת חריכת עץ', age:'10+', shape:'pyrography'},
+    ]
+  }
+};
+
+// 3D SVG generators per shape type
+function make3D(shape, accent, bg) {
+  const a = accent, d = bg;
+  const shapes = {
+    clock: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="30" y="30" width="140" height="90" rx="6" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <rect x="40" y="40" width="120" height="70" rx="3" fill="#0a0a0a"/>
+      <text x="100" y="72" text-anchor="middle" font-size="28" font-weight="900" fill="${a}" font-family="monospace">12:34</text>
+      <text x="100" y="90" text-anchor="middle" font-size="11" fill="${a}88">24°C  MON</text>
+      <circle cx="60" cy="125" r="6" fill="${a}33" stroke="${a}" stroke-width="1"/>
+      <circle cx="100" cy="125" r="6" fill="${a}33" stroke="${a}" stroke-width="1"/>
+      <circle cx="140" cy="125" r="6" fill="${a}33" stroke="${a}" stroke-width="1"/>
+      <line x1="30" y1="120" x2="170" y2="120" stroke="${a}44" stroke-width="0.5"/>
+    </svg>`,
+
+    radio: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="20" y="35" width="160" height="100" rx="8" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <rect x="30" y="45" width="90" height="60" rx="4" fill="#0a0a0a" stroke="${a}44" stroke-width="1"/>
+      <circle cx="80" cy="75" r="24" fill="none" stroke="${a}" stroke-width="1.5"/>
+      <circle cx="80" cy="75" r="16" fill="none" stroke="${a}66" stroke-width="1"/>
+      <circle cx="80" cy="75" r="8" fill="none" stroke="${a}44" stroke-width="1"/>
+      <circle cx="80" cy="75" r="3" fill="${a}"/>
+      <circle cx="145" cy="60" r="18" fill="#0a0a0a" stroke="${a}44" stroke-width="1"/>
+      <line x1="145" y1="42" x2="145" y2="30" stroke="${a}" stroke-width="2"/>
+      <rect x="130" y="90" width="30" height="8" rx="4" fill="${a}22" stroke="${a}66" stroke-width="1"/>
+    </svg>`,
+
+    eye: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="25" y="30" width="150" height="90" rx="6" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <ellipse cx="100" cy="75" rx="55" ry="32" fill="#080808" stroke="${a}" stroke-width="1.5"/>
+      <ellipse cx="100" cy="75" rx="22" ry="22" fill="#0d0d0d" stroke="${a}88" stroke-width="1"/>
+      <circle cx="100" cy="75" r="13" fill="${a}22"/>
+      <circle cx="100" cy="75" r="7" fill="${a}66"/>
+      <circle cx="94" cy="69" r="3" fill="white" opacity=".6"/>
+      ${[0,1,2,3,4,5,6,7].map(i=>{
+        const angle = i * Math.PI/4;
+        const x1 = 100 + 24*Math.cos(angle), y1 = 75 + 24*Math.sin(angle);
+        const x2 = 100 + 32*Math.cos(angle), y2 = 75 + 32*Math.sin(angle);
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${a}" stroke-width="1.5"/>`;
+      }).join('')}
+    </svg>`,
+
+    ledcube: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(100,75)">
+        ${[[-3,-3],[3,-3],[9,-3],[-3,3],[3,3],[9,3],[3,9],[9,9],[-3,9]].map(([dx,dy],i)=>
+          `<circle cx="${dx*4}" cy="${dy*4}" r="5" fill="${a}" opacity="${.3+i*.07}"/>`
+        ).join('')}
+        ${[[-3,-3],[3,-3],[9,-3],[-3,3],[3,3],[9,3],[3,9],[9,9],[-3,9]].map(([dx,dy],i)=>
+          `<circle cx="${dx*4-8}" cy="${dy*4-14}" r="5" fill="${a}88" opacity="${.2+i*.06}"/>`
+        ).join('')}
+        ${[[-3,-3],[3,-3],[9,-3],[-3,3],[3,3],[9,3],[3,9],[9,9],[-3,9]].map(([dx,dy],i)=>
+          `<circle cx="${dx*4+18}" cy="${dy*4-14}" r="5" fill="${a}55" opacity="${.15+i*.05}"/>`
+        ).join('')}
+        <line x1="-12" y1="-27" x2="12" y2="-27" stroke="${a}44" stroke-width="1"/>
+        <line x1="12" y1="-27" x2="36" y2="-27" stroke="${a}44" stroke-width="1"/>
+        <line x1="-12" y1="-27" x2="-12" y2="36" stroke="${a}44" stroke-width="1"/>
+        <line x1="12" y1="-27" x2="12" y2="36" stroke="${a}44" stroke-width="1"/>
+        <line x1="36" y1="-27" x2="36" y2="36" stroke="${a}44" stroke-width="1"/>
+        <line x1="-12" y1="36" x2="12" y2="36" stroke="${a}44" stroke-width="1"/>
+        <line x1="12" y1="36" x2="36" y2="36" stroke="${a}44" stroke-width="1"/>
+      </g>
+    </svg>`,
+
+    tesla: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="85" y="80" width="30" height="50" rx="4" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <ellipse cx="100" cy="75" rx="40" ry="12" fill="${a}22" stroke="${a}66" stroke-width="1"/>
+      <ellipse cx="100" cy="65" rx="28" ry="8" fill="${a}33" stroke="${a}88" stroke-width="1"/>
+      <ellipse cx="100" cy="55" rx="18" ry="5" fill="${a}55" stroke="${a}" stroke-width="1.5"/>
+      <line x1="100" y1="55" x2="70" y2="25" stroke="${a}" stroke-width="1.5" stroke-dasharray="3 2" opacity=".7"/>
+      <line x1="100" y1="55" x2="130" y2="20" stroke="${a}" stroke-width="1.5" stroke-dasharray="3 2" opacity=".7"/>
+      <line x1="100" y1="55" x2="65" y2="35" stroke="${a}" stroke-width="1" stroke-dasharray="2 3" opacity=".4"/>
+      <circle cx="70" cy="25" r="3" fill="${a}"/>
+      <circle cx="130" cy="20" r="3" fill="${a}"/>
+    </svg>`,
+
+    car: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="20" y="65" width="160" height="55" rx="8" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <path d="M40,65 L55,40 L145,40 L160,65" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <rect x="60" y="45" width="35" height="22" rx="3" fill="${a}22" stroke="${a}66" stroke-width="1"/>
+      <rect x="105" y="45" width="35" height="22" rx="3" fill="${a}22" stroke="${a}66" stroke-width="1"/>
+      <circle cx="55" cy="122" r="14" fill="#0a0a0a" stroke="${a}" stroke-width="2"/>
+      <circle cx="55" cy="122" r="7" fill="${a}33" stroke="${a}88" stroke-width="1"/>
+      <circle cx="145" cy="122" r="14" fill="#0a0a0a" stroke="${a}" stroke-width="2"/>
+      <circle cx="145" cy="122" r="7" fill="${a}33" stroke="${a}88" stroke-width="1"/>
+      <rect x="155" y="75" width="22" height="8" rx="4" fill="${a}" opacity=".8"/>
+      <rect x="23" y="75" width="16" height="8" rx="4" fill="${a}44"/>
+    </svg>`,
+
+    plotter: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="15" y="20" width="170" height="110" rx="4" fill="#f5f5f0" stroke="${a}" stroke-width="1.5"/>
+      <rect x="15" y="20" width="170" height="110" rx="4" fill="white" stroke="${a}" stroke-width="1.5"/>
+      <path d="M40,90 Q70,50 100,80 Q130,110 160,60" fill="none" stroke="${a}" stroke-width="2" stroke-linecap="round"/>
+      <line x1="60" y1="20" x2="60" y2="130" stroke="${d}" stroke-width="1.5"/>
+      <rect x="55" y="105" width="10" height="25" rx="3" fill="${a}" stroke="${a}88" stroke-width="1"/>
+      <circle cx="60" cy="110" r="2" fill="white"/>
+      <line x1="30" y1="130" x2="170" y2="130" stroke="${a}44" stroke-width="1.5"/>
+    </svg>`,
+
+    arm: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="80" y="110" width="40" height="30" rx="6" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <rect x="88" y="80" width="24" height="35" rx="4" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <rect x="72" y="55" width="20" height="30" rx="4" fill="${d}" stroke="${a}" stroke-width="1.5" transform="rotate(-20,82,70)"/>
+      <rect x="100" y="40" width="20" height="30" rx="4" fill="${d}" stroke="${a}" stroke-width="1.5" transform="rotate(30,110,55)"/>
+      <circle cx="100" cy="82" r="6" fill="${a}" opacity=".8"/>
+      <circle cx="82" cy="57" r="5" fill="${a}" opacity=".7"/>
+      <circle cx="112" cy="43" r="4" fill="${a}" opacity=".6"/>
+      <rect x="108" y="30" width="18" height="10" rx="3" fill="${d}" stroke="${a}" stroke-width="1" transform="rotate(30,117,35)"/>
+    </svg>`,
+
+    arduino: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="30" y="30" width="140" height="90" rx="5" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <rect x="38" y="38" width="124" height="74" rx="3" fill="#001000"/>
+      <rect x="42" y="42" width="60" height="30" rx="2" fill="${a}22" stroke="${a}44" stroke-width="1"/>
+      <text x="72" y="61" text-anchor="middle" font-size="10" fill="${a}" font-weight="700" font-family="monospace">ARDUINO</text>
+      ${Array.from({length:6},(_,i)=>`<rect x="${115+i*8}" y="42" width="5" height="12" rx="1" fill="${a}44" stroke="${a}" stroke-width=".5"/>`).join('')}
+      ${Array.from({length:8},(_,i)=>`<rect x="${38+i*10}" y="88" width="6" height="14" rx="1" fill="${a}33" stroke="${a}" stroke-width=".5"/>`).join('')}
+      <circle cx="55" cy="75" r="8" fill="${a}22" stroke="${a}" stroke-width="1"/>
+      <circle cx="55" cy="75" r="4" fill="${a}55"/>
+    </svg>`,
+
+    gramophone: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="90" cy="120" rx="55" ry="18" fill="${a}22" stroke="${a}66" stroke-width="1"/>
+      <rect x="78" y="80" width="24" height="40" rx="4" fill="${a}" opacity=".8"/>
+      <circle cx="90" cy="80" r="20" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <circle cx="90" cy="80" r="14" fill="${a}22" stroke="${a}66" stroke-width="1"/>
+      <circle cx="90" cy="80" r="8" fill="${a}44"/>
+      <circle cx="90" cy="80" r="3" fill="${a}"/>
+      <path d="M102,68 Q130,40 160,25" fill="none" stroke="${a}" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="160" cy="25" rx="28" ry="18" fill="${a}33" stroke="${a}" stroke-width="1.5" transform="rotate(-20,160,25)"/>
+    </svg>`,
+
+    gearclock: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      ${[{cx:65,cy:75,r:35,teeth:12},{cx:135,cy:75,r:25,teeth:9},{cx:110,cy:40,r:18,teeth:7}].map(({cx,cy,r,teeth})=>`
+        <g>
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+          <circle cx="${cx}" cy="${cy}" r="${r*.6}" fill="${a}22" stroke="${a}55" stroke-width="1"/>
+          <circle cx="${cx}" cy="${cy}" r="4" fill="${a}"/>
+          ${Array.from({length:teeth},(_,i)=>{
+            const angle = i*2*Math.PI/teeth, cos=Math.cos(angle), sin=Math.sin(angle);
+            return `<rect x="${cx+r*cos-3}" y="${cy+r*sin-3}" width="6" height="8" rx="1" fill="${a}" transform="rotate(${angle*180/Math.PI},${cx+r*cos},${cy+r*sin})"/>`;
+          }).join('')}
+        </g>
+      `).join('')}
+    </svg>`,
+
+    chemistry: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <path d="M80,35 L80,80 L55,130 L125,130 L100,80 L100,35 Z" fill="${a}11" stroke="${a}" stroke-width="1.5"/>
+      <path d="M80,90 L60,130 L120,130 L100,90 Z" fill="${a}44"/>
+      <line x1="80" y1="35" x2="100" y2="35" stroke="${a}" stroke-width="2"/>
+      <circle cx="70" cy="110" r="5" fill="${a}" opacity=".8"/>
+      <circle cx="88" cy="120" r="4" fill="${a}" opacity=".6"/>
+      <circle cx="78" cy="100" r="3" fill="${a}" opacity=".5"/>
+      <path d="M135,40 Q155,60 135,80" fill="none" stroke="${a}66" stroke-width="1.5"/>
+      <path d="M140,40 Q160,60 140,80" fill="none" stroke="${a}44" stroke-width="1"/>
+      <circle cx="137" cy="60" r="8" fill="${a}22" stroke="${a}" stroke-width="1"/>
+    </svg>`,
+
+    crystal: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="100,20 140,65 120,130 80,130 60,65" fill="${a}22" stroke="${a}" stroke-width="1.5"/>
+      <polygon points="100,20 140,65 100,50" fill="${a}44"/>
+      <polygon points="100,20 60,65 100,50" fill="${a}33"/>
+      <polygon points="140,65 120,130 100,50" fill="${a}22"/>
+      <polygon points="60,65 80,130 100,50" fill="${a}11"/>
+      <line x1="100" y1="50" x2="100" y2="130" stroke="${a}" stroke-width=".5" opacity=".4"/>
+      <circle cx="75" cy="55" r="10" fill="${a}22" stroke="${a}55" stroke-width="1"/>
+      <polygon points="75,45 83,60 67,60" fill="${a}44"/>
+    </svg>`,
+
+    volcano: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="100,30 160,130 40,130" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <polygon points="100,30 130,130 70,130" fill="${a}22"/>
+      <ellipse cx="100" cy="35" rx="20" ry="10" fill="#cc3300" stroke="#ff4400" stroke-width="1.5"/>
+      <path d="M88,30 Q90,10 95,5" fill="none" stroke="#ff6600" stroke-width="2" stroke-linecap="round"/>
+      <path d="M100,28 Q102,8 108,2" fill="none" stroke="#ff4400" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M112,30 Q115,12 120,8" fill="none" stroke="#ff6600" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="95" cy="8" r="4" fill="#ff4400" opacity=".8"/>
+      <circle cx="108" cy="2" r="5" fill="#ff2200" opacity=".9"/>
+      <circle cx="120" cy="8" r="3" fill="#ff4400" opacity=".7"/>
+    </svg>`,
+
+    solar: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="75" r="20" fill="#ffaa00" stroke="#ffcc00" stroke-width="2"/>
+      ${Array.from({length:8},(_,i)=>{
+        const a2=i*Math.PI/4, x1=100+24*Math.cos(a2), y1=75+24*Math.sin(a2), x2=100+34*Math.cos(a2), y2=75+34*Math.sin(a2);
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffcc00" stroke-width="2" stroke-linecap="round"/>`;
+      }).join('')}
+      ${[{r:40,c:'#6688ff',size:4},{r:58,c:'#44aaff',size:5.5},{r:72,c:'#ff8844',size:3.5}].map(({r,c,size})=>`
+        <circle cx="${100+r}" cy="75" r="${size}" fill="${c}"/>
+        <circle cx="${100}" cy="${75}" r="${r}" fill="none" stroke="${c}22" stroke-width=".5"/>
+      `).join('')}
+    </svg>`,
+
+    telescope: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="35" y="68" width="120" height="20" rx="10" fill="${d}" stroke="${a}" stroke-width="1.5" transform="rotate(-20,95,78)"/>
+      <rect x="45" y="70" width="90" height="16" rx="8" fill="${d}" stroke="${a}" stroke-width="1" transform="rotate(-20,90,78)"/>
+      <ellipse cx="148" cy="58" rx="8" ry="14" fill="${a}33" stroke="${a}" stroke-width="1.5" transform="rotate(-20,148,58)"/>
+      <line x1="95" y1="90" x2="95" y2="130" stroke="${a}" stroke-width="2"/>
+      <line x1="65" y1="130" x2="125" y2="130" stroke="${a}" stroke-width="2"/>
+      <line x1="95" y1="110" x2="75" y2="130" stroke="${a}" stroke-width="2"/>
+      <line x1="95" y1="110" x2="115" y2="130" stroke="${a}" stroke-width="2"/>
+    </svg>`,
+
+    '3dpen': `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="70" y="30" width="30" height="90" rx="15" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <rect x="74" y="100" width="22" height="25" rx="3" fill="${a}" opacity=".8"/>
+      <circle cx="85" cy="60" r="8" fill="${a}44" stroke="${a}88" stroke-width="1"/>
+      <circle cx="85" cy="60" r="3" fill="${a}"/>
+      <path d="M85,118 Q80,125 75,135 Q85,128 95,135 Q90,125 85,118" fill="${a}88"/>
+      <path d="M100,60 Q120,40 140,30 Q130,55 125,70" fill="none" stroke="${a}" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="125" cy="70" r="3" fill="${a}"/>
+    </svg>`,
+
+    resin: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="85" cy="80" rx="50" ry="55" fill="${a}22" stroke="${a}" stroke-width="1.5"/>
+      <ellipse cx="85" cy="80" rx="50" ry="55" fill="${a}33" opacity=".5"/>
+      <ellipse cx="120" cy="90" rx="30" ry="35" fill="${a}44" stroke="${a}88" stroke-width="1"/>
+      <ellipse cx="120" cy="90" rx="30" ry="35" fill="${a}22"/>
+      <path d="M65,50 Q90,40 110,60 Q90,65 70,55 Z" fill="${a}55"/>
+      <circle cx="75" cy="65" r="4" fill="white" opacity=".4"/>
+      <circle cx="110" cy="80" r="3" fill="white" opacity=".3"/>
+      <ellipse cx="85" cy="80" rx="50" ry="55" fill="none" stroke="${a}" stroke-width="1"/>
+    </svg>`,
+
+    marble: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <path d="M30,40 L30,120 L50,120" fill="none" stroke="${a}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M50,120 Q80,100 80,70 Q80,40 110,30" fill="none" stroke="${a}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M110,30 Q140,20 160,50 Q170,80 150,100 L150,130" fill="none" stroke="${a}" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="65" cy="95" r="8" fill="${a}" opacity=".9"/>
+      <circle cx="65" cy="95" r="5" fill="white" opacity=".3"/>
+    </svg>`,
+
+    steam: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="40" y="70" width="120" height="60" rx="8" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <circle cx="155" cy="90" r="20" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <line x1="155" y1="90" x2="155" y2="70" stroke="${a}" stroke-width="2"/>
+      <line x1="155" y1="90" x2="170" y2="80" stroke="${a}" stroke-width="2"/>
+      <ellipse cx="70" cy="68" rx="15" ry="8" fill="${a}44" stroke="${a}" stroke-width="1"/>
+      <path d="M55,60 Q55,40 60,30" fill="none" stroke="${a}88" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M65,58 Q65,35 72,25" fill="none" stroke="${a}88" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M75,60 Q78,40 82,32" fill="none" stroke="${a}88" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`,
+
+    detector: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="80" y="90" width="80" height="40" rx="6" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <rect x="80" y="90" width="80" height="16" rx="6" fill="${a}22" stroke="${a}44" stroke-width="1"/>
+      <line x1="80" y1="110" x2="30" y2="75" stroke="${a}" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="25" cy="73" rx="15" ry="15" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <ellipse cx="25" cy="73" rx="9" ry="9" fill="${a}33" stroke="${a}66" stroke-width="1"/>
+      <ellipse cx="25" cy="73" rx="4" ry="4" fill="${a}"/>
+      <path d="M155,45 Q155,30 155,20" fill="none" stroke="${a}88" stroke-width="1" stroke-dasharray="3 2"/>
+      <path d="M160,42 Q165,27 162,17" fill="none" stroke="${a}66" stroke-width="1" stroke-dasharray="3 2"/>
+    </svg>`,
+
+    spider: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="75" rx="30" ry="22" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <ellipse cx="100" cy="60" rx="18" ry="14" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      ${[[-55,-20,-45,-35],[-55,20,-45,35],[55,-20,45,-35],[55,20,45,35]].map(([x2,y2,x1,y1])=>
+        `<line x1="${100+x1}" y1="${75+y1}" x2="${100+x2}" y2="${75+y2}" stroke="${a}" stroke-width="2.5" stroke-linecap="round"/>
+         <line x1="${100+x2}" y1="${75+y2}" x2="${100+x2+(x2>0?20:-20)}" y2="${75+y2-15}" stroke="${a}" stroke-width="2" stroke-linecap="round"/>`
+      ).join('')}
+      <circle cx="92" cy="57" r="3" fill="${a}"/>
+      <circle cx="108" cy="57" r="3" fill="${a}"/>
+    </svg>`,
+
+    cnc: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="25" y="100" width="150" height="35" rx="4" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <line x1="35" y1="30" x2="35" y2="100" stroke="${a}" stroke-width="2"/>
+      <line x1="165" y1="30" x2="165" y2="100" stroke="${a}" stroke-width="2"/>
+      <line x1="35" y1="30" x2="165" y2="30" stroke="${a}" stroke-width="2"/>
+      <rect x="85" y="25" width="30" height="60" rx="3" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <line x1="95" y1="85" x2="95" y2="100" stroke="${a}66" stroke-width="1" stroke-dasharray="2 2"/>
+      <line x1="100" y1="87" x2="100" y2="100" stroke="${a}" stroke-width="2"/>
+      <circle cx="100" cy="90" r="4" fill="${a}"/>
+      <path d="M50,100 Q100,95 150,100" fill="none" stroke="${a}44" stroke-width="1"/>
+    </svg>`,
+
+    amp: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="25" y="35" width="150" height="100" rx="8" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <circle cx="85" cy="90" r="35" fill="#0a0a0a" stroke="${a}66" stroke-width="1"/>
+      <circle cx="85" cy="90" r="25" fill="#080808" stroke="${a}44" stroke-width="1"/>
+      <circle cx="85" cy="90" r="12" fill="${a}22" stroke="${a}88" stroke-width="1.5"/>
+      <circle cx="85" cy="90" r="4" fill="${a}"/>
+      ${Array.from({length:8},(_,i)=>{
+        const ang=i*Math.PI/4, x=85+30*Math.cos(ang), y=90+30*Math.sin(ang);
+        return `<circle cx="${x}" cy="${y}" r="2" fill="${a}66"/>`;
+      }).join('')}
+      <rect x="135" y="55" width="25" height="70" rx="4" fill="${a}11" stroke="${a}44" stroke-width="1"/>
+      <rect x="139" y="70" width="17" height="8" rx="2" fill="${a}22" stroke="${a}" stroke-width=".5"/>
+      <rect x="139" y="85" width="17" height="8" rx="2" fill="${a}22" stroke="${a}" stroke-width=".5"/>
+    </svg>`,
+
+    ledscroll: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="15" y="45" width="170" height="60" rx="6" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <rect x="20" y="50" width="160" height="50" rx="3" fill="#050505"/>
+      <text x="100" y="82" text-anchor="middle" font-size="22" font-weight="900" fill="${a}" font-family="monospace" letter-spacing="2">DIY LAB!</text>
+      <rect x="15" y="105" width="25" height="10" rx="5" fill="${a}33" stroke="${a}" stroke-width="1"/>
+      <rect x="160" y="105" width="25" height="10" rx="5" fill="${a}33" stroke="${a}" stroke-width="1"/>
+    </svg>`,
+
+    linebot: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="55" y="50" width="90" height="55" rx="10" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <circle cx="75" cy="120" r="16" fill="#0a0a0a" stroke="${a}" stroke-width="2"/>
+      <circle cx="75" cy="120" r="8" fill="${a}33"/>
+      <circle cx="125" cy="120" r="16" fill="#0a0a0a" stroke="${a}" stroke-width="2"/>
+      <circle cx="125" cy="120" r="8" fill="${a}33"/>
+      <circle cx="78" cy="68" r="6" fill="${a}" opacity=".8"/>
+      <circle cx="122" cy="68" r="6" fill="${a}" opacity=".8"/>
+      <line x1="60" y1="95" x2="140" y2="95" stroke="${a}44" stroke-width="1"/>
+      <line x1="100" y1="110" x2="100" y2="150" stroke="white" stroke-width="3"/>
+    </svg>`,
+
+    rpi: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="25" y="30" width="150" height="100" rx="8" fill="${a}22" stroke="${a}" stroke-width="1.5"/>
+      <rect x="35" y="40" width="80" height="52" rx="4" fill="#0d2b0d" stroke="${a}44" stroke-width="1"/>
+      <rect x="40" y="45" width="30" height="20" rx="2" fill="${a}33" stroke="${a}66" stroke-width="1"/>
+      <text x="55" y="58" text-anchor="middle" font-size="8" fill="${a}" font-family="monospace">RPi</text>
+      ${Array.from({length:20},(_,i)=>`<rect x="${25+i*5}" y="30" width="3" height="8" rx="1" fill="${a}66" stroke="${a}" stroke-width=".5"/>`).join('')}
+      <rect x="130" y="55" width="35" height="25" rx="4" fill="#0a0a0a" stroke="${a}44" stroke-width="1"/>
+      <text x="147" y="70" text-anchor="middle" font-size="7" fill="${a}88" font-family="monospace">HDMI</text>
+      <circle cx="60" cy="110" r="12" fill="${a}44" stroke="${a}" stroke-width="1.5"/>
+      <circle cx="60" cy="110" r="6" fill="${a}88"/>
+    </svg>`,
+
+    dna: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      ${Array.from({length:7},(_,i)=>{
+        const y=20+i*17, t=i*0.8, lx=80+35*Math.cos(t), rx=120+35*Math.cos(t+Math.PI);
+        return `
+          <line x1="${lx}" y1="${y}" x2="${rx}" y2="${y}" stroke="${a}44" stroke-width="1"/>
+          <circle cx="${lx}" cy="${y}" r="5" fill="${i%2?'#ff6688':'#6688ff'}"/>
+          <circle cx="${rx}" cy="${y}" r="5" fill="${i%2?'#6688ff':'#ff6688'}"/>
+        `;
+      }).join('')}
+      <path d="M80,20 Q60,50 80,80 Q100,110 80,140" fill="none" stroke="${a}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M120,20 Q140,50 120,80 Q100,110 120,140" fill="none" stroke="${a}88" stroke-width="2" stroke-linecap="round"/>
+    </svg>`,
+
+    solarcar: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="25" y="70" width="150" height="45" rx="8" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <path d="M45,70 L65,45 L135,45 L155,70" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <rect x="55" y="48" width="90" height="25" rx="3" fill="#ffcc0033" stroke="#ffcc00" stroke-width="1.5"/>
+      ${Array.from({length:4},(_,i)=>`<line x1="${60+i*22}" y1="48" x2="${60+i*22}" y2="73" stroke="#ffcc0066" stroke-width="1"/>`).join('')}
+      <circle cx="60" cy="117" r="14" fill="#0a0a0a" stroke="${a}" stroke-width="2"/>
+      <circle cx="60" cy="117" r="7" fill="${a}33"/>
+      <circle cx="140" cy="117" r="14" fill="#0a0a0a" stroke="${a}" stroke-width="2"/>
+      <circle cx="140" cy="117" r="7" fill="${a}33"/>
+    </svg>`,
+
+    microscope: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="60" y="120" width="80" height="12" rx="4" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <rect x="90" y="80" width="20" height="42" rx="3" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <rect x="82" y="50" width="36" height="35" rx="5" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <circle cx="100" cy="42" rx="18" cy2="42" rx2="18" r="18" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <circle cx="100" cy="42" r="10" fill="${a}33" stroke="${a}66" stroke-width="1"/>
+      <circle cx="100" cy="42" r="4" fill="${a}"/>
+      <line x1="100" y1="60" x2="100" y2="79" stroke="${a}" stroke-width="2"/>
+      <line x1="70" y1="120" x2="70" y2="100" stroke="${a}" stroke-width="2"/>
+      <line x1="70" y1="100" x2="92" y2="100" stroke="${a}" stroke-width="2"/>
+    </svg>`,
+
+    plane: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="75" rx="70" ry="10" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <path d="M30,75 Q100,55 170,75" fill="${a}11" stroke="${a}55" stroke-width="1"/>
+      <path d="M55,75 L55,55 L95,75" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <path d="M145,75 L145,55 L105,75" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <path d="M75,75 L80,100 L100,95 L120,100 L125,75" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <ellipse cx="30" cy="75" rx="12" ry="6" fill="${a}44" stroke="${a}" stroke-width="1"/>
+      <circle cx="30" cy="75" r="4" fill="${a}"/>
+    </svg>`,
+
+    crane: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="85" y="90" width="30" height="50" rx="4" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <line x1="100" y1="90" x2="100" y2="20" stroke="${a}" stroke-width="3"/>
+      <line x1="100" y1="20" x2="160" y2="35" stroke="${a}" stroke-width="3"/>
+      <line x1="100" y1="20" x2="60" y2="50" stroke="${a}" stroke-width="1.5"/>
+      <line x1="160" y1="35" x2="155" y2="80" stroke="${a}" stroke-width="1.5"/>
+      <rect x="148" y="78" width="14" height="16" rx="3" fill="${a}" opacity=".8"/>
+      <line x1="100" y1="25" x2="145" y2="37" stroke="${a}66" stroke-width="1" stroke-dasharray="4 3"/>
+    </svg>`,
+
+    excavator: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="20" y="100" width="160" height="25" rx="5" fill="${a}" opacity=".6"/>
+      <rect x="30" y="70" width="100" height="40" rx="8" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <rect x="100" y="40" width="60" height="35" rx="6" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <rect x="105" y="45" width="40" height="20" rx="3" fill="${a}22" stroke="${a}44" stroke-width="1"/>
+      <path d="M130,75 Q150,80 165,70 Q170,90 155,95 Q140,90 130,85 Z" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      ${Array.from({length:8},(_,i)=>`<circle cx="${30+i*20}" cy="125" r="8" fill="#0a0a0a" stroke="${a}" stroke-width="1"/>`).join('')}
+    </svg>`,
+
+    target: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="75" r="60" fill="none" stroke="${a}33" stroke-width="1.5"/>
+      <circle cx="100" cy="75" r="45" fill="none" stroke="${a}55" stroke-width="2"/>
+      <circle cx="100" cy="75" r="30" fill="${a}22" stroke="${a}88" stroke-width="2"/>
+      <circle cx="100" cy="75" r="15" fill="${a}44" stroke="${a}" stroke-width="2.5"/>
+      <circle cx="100" cy="75" r="5" fill="${a}"/>
+      <line x1="100" y1="15" x2="100" y2="55" stroke="${a}" stroke-width="1" opacity=".5"/>
+      <line x1="100" y1="95" x2="100" y2="135" stroke="${a}" stroke-width="1" opacity=".5"/>
+      <line x1="40" y1="75" x2="80" y2="75" stroke="${a}" stroke-width="1" opacity=".5"/>
+      <line x1="120" y1="75" x2="160" y2="75" stroke="${a}" stroke-width="1" opacity=".5"/>
+      <line x1="55" y1="60" x2="90" y2="72" stroke="${a}" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`,
+
+    makey: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="40" y="40" width="120" height="80" rx="8" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      <rect x="50" y="50" width="100" height="25" rx="4" fill="#0a0a0a" stroke="${a}44" stroke-width="1"/>
+      <text x="100" y="67" text-anchor="middle" font-size="10" fill="${a}" font-family="monospace" font-weight="700">MAKEY MAKEY</text>
+      <circle cx="60" cy="98" r="8" fill="${a}33" stroke="${a}" stroke-width="1.5"/>
+      <circle cx="80" cy="98" r="8" fill="${a}33" stroke="${a}" stroke-width="1.5"/>
+      <circle cx="100" cy="98" r="8" fill="${a}33" stroke="${a}" stroke-width="1.5"/>
+      <circle cx="120" cy="98" r="8" fill="${a}33" stroke="${a}" stroke-width="1.5"/>
+      <circle cx="140" cy="98" r="8" fill="${a}33" stroke="${a}" stroke-width="1.5"/>
+      <line x1="60" y1="106" x2="55" y2="130" stroke="${a}" stroke-width="1"/>
+      <line x1="100" y1="106" x2="100" y2="130" stroke="${a}" stroke-width="1"/>
+      <line x1="140" y1="106" x2="145" y2="130" stroke="${a}" stroke-width="1"/>
+    </svg>`,
+
+    perler: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="25" y="25" width="150" height="100" rx="6" fill="${d}" stroke="${a}" stroke-width="1.5"/>
+      ${Array.from({length:10},(_,row)=>Array.from({length:13},(_,col)=>{
+        const colors=['#ff6b2b','#3b82f6','#00e5a0','#a78bfa','#f472b6','#e8a847','#ff4444','#44ffaa'];
+        const c=colors[Math.floor(Math.random()*colors.length)];
+        return `<circle cx="${35+col*11}" cy="${35+row*9}" r="4" fill="${c}" opacity=".85"/>`;
+      }).join('')).join('')}
+    </svg>`,
+
+    tiedye: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="75" r="60" fill="white"/>
+      ${['#ff6b2b','#3b82f6','#00e5a0','#f472b6','#e8a847'].map((c,i)=>
+        `<circle cx="100" cy="75" r="${55-i*10}" fill="none" stroke="${c}" stroke-width="${8-i}" opacity="${.6+i*.08}"/>`
+      ).join('')}
+      <circle cx="100" cy="75" r="5" fill="#333"/>
+      ${Array.from({length:6},(_,i)=>{
+        const ang=i*Math.PI/3, x=100+48*Math.cos(ang), y=75+48*Math.sin(ang);
+        return `<circle cx="${x}" cy="${y}" r="5" fill="#f472b6" opacity=".7"/>`;
+      }).join('')}
+    </svg>`,
+
+    clay: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="110" rx="65" ry="15" fill="${a}22" stroke="${a}55" stroke-width="1"/>
+      <path d="M40,100 Q45,60 100,55 Q155,60 160,100 Q150,115 100,118 Q50,115 40,100 Z" fill="${a}" opacity=".8"/>
+      <path d="M55,85 Q100,75 145,85" fill="none" stroke="${a}44" stroke-width="2" stroke-linecap="round"/>
+      <path d="M50,100 Q100,92 150,100" fill="none" stroke="${a}44" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="80" cy="75" r="3" fill="white" opacity=".3"/>
+      <circle cx="115" cy="70" r="2" fill="white" opacity=".25"/>
+    </svg>`,
+
+    terrarium: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50,130 L50,40 L150,40 L150,130 Z" fill="#e8f5e9" opacity=".15" stroke="${a}" stroke-width="1.5"/>
+      <path d="M50,40 L100,20 L150,40" fill="${a}22" stroke="${a}" stroke-width="1.5"/>
+      <rect x="50" y="110" width="100" height="20" rx="2" fill="#4a3728" opacity=".8"/>
+      <ellipse cx="80" cy="105" rx="12" ry="18" fill="#2d6a2d" opacity=".9"/>
+      <ellipse cx="80" cy="95" rx="8" ry="12" fill="#3d8a3d"/>
+      <ellipse cx="115" cy="108" rx="8" ry="12" fill="#2d6a2d" opacity=".8"/>
+      <ellipse cx="130" cy="105" rx="5" ry="8" fill="#4d9a4d"/>
+      <circle cx="95" cy="112" r="4" fill="#8B4513" opacity=".6"/>
+    </svg>`,
+
+    pyrography: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="25" y="30" width="120" height="100" rx="4" fill="#c4a35a" stroke="#8B6914" stroke-width="2"/>
+      <path d="M45,80 Q65,50 85,70 Q105,90 125,60" fill="none" stroke="#5D3A1A" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M45,90 Q65,95 85,88 Q105,82 125,88" fill="none" stroke="#5D3A1A" stroke-width="2" stroke-linecap="round"/>
+      <rect x="155" y="55" width="14" height="70" rx="7" fill="#888" stroke="#666" stroke-width="1.5"/>
+      <path d="M155,60 L148,52" fill="none" stroke="${a}" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="148" cy="51" r="4" fill="${a}" opacity=".8"/>
+    </svg>`,
+  };
+  return shapes[shape] || shapes.clock;
+}
+
+function renderAll() {
+  const content = document.getElementById('content');
+  const currentCat = document.querySelector('.nbtn.on')?.onclick?.toString().match(/'(\w+)'/)?.[1] || 'all';
+  content.innerHTML = '';
+  Object.entries(cats).forEach(([cat, data]) => {
+    if (currentCat !== 'all' && currentCat !== cat) return;
+    const sec = document.createElement('div');
+    sec.className = 'section';
+    sec.innerHTML = `<div class="sec-title" style="color:${data.accent}">${data.icon} ${data.name}</div><div class="grid"></div>`;
+    const grid = sec.querySelector('.grid');
+    data.products.forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.animationDelay = (i * 0.04) + 's';
+      card.onmouseenter = () => { card.style.boxShadow = `0 8px 32px ${data.accent}33`; card.style.borderColor = data.accent + '66'; };
+      card.onmouseleave = () => { card.style.boxShadow = ''; card.style.borderColor = 'rgba(255,255,255,.08)'; };
+      card.innerHTML =
+        `<div class="card-thumb" style="background:${data.bg}">` +
+          (p.isNew ? '<span class="badge-new">NEW</span>' : '') +
+          make3D(p.shape, data.accent, data.bg) +
+        '</div>' +
+        `<div class="card-body">
+          <div class="card-cat" style="color:${data.accent}">${data.name}</div>
+          <div class="card-name">${p.name}</div>
+          <div><span class="card-age">גיל ${p.age}</span></div>
+        </div>`;
+      card.onclick = () => sendPrompt(`ספר לי על ${p.name} — הוראות בנייה ורשימת חומרים`);
+      grid.appendChild(card);
+    });
+    content.appendChild(sec);
+  });
+}
+
+function setCat(cat, btn) {
+  document.querySelectorAll('.nbtn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderAll();
+}
+
+renderAll();
+</script>

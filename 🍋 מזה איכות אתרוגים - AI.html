@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<!-- saved from url=(0073)file:///C:/Users/malky/CR/vscode/etrog-ai-classifier/standalone_demo.html -->
+<html lang="he" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍋 מזה איכות אתרוגים - AI</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; color: #333; line-height: 1.6;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .header { 
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white; padding: 20px 0; box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .header-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+        .logo h1 { font-size: 2.5em; font-weight: 700; margin-bottom: 5px; }
+        .logo p { font-size: 1.1em; opacity: 0.9; font-weight: 300; }
+        .main { padding: 40px 0; }
+        .upload-card { 
+            background: white; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); overflow: hidden;
+        }
+        .upload-area { 
+            padding: 60px 40px; text-align: center; border: 3px dashed #ddd; border-radius: 20px; margin: 20px;
+            transition: all 0.3s ease; cursor: pointer; position: relative;
+        }
+        .upload-area:hover { border-color: #4CAF50; background-color: #f9f9f9; transform: translateY(-2px); }
+        .upload-area.dragover { border-color: #4CAF50; background-color: #e8f5e8; transform: scale(1.02); }
+        .upload-icon { font-size: 4em; color: #4CAF50; margin-bottom: 20px; }
+        .upload-text h3 { font-size: 1.8em; margin-bottom: 10px; color: #333; }
+        .upload-text p { color: #666; margin-bottom: 5px; }
+        .file-input { display: none; }
+        .btn { 
+            display: inline-flex; align-items: center; gap: 8px; padding: 15px 30px; border: none; border-radius: 25px;
+            font-size: 1.1em; font-weight: 500; cursor: pointer; transition: all 0.3s ease; text-decoration: none; font-family: inherit;
+        }
+        .btn-primary { background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(76, 175, 80, 0.3); }
+        .loading { display: none; text-align: center; margin: 20px 0; }
+        .spinner { 
+            border: 4px solid #f3f3f3; border-top: 4px solid #4CAF50; border-radius: 50%; width: 40px; height: 40px;
+            animation: spin 1s linear infinite; margin: 0 auto 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .result { margin-top: 30px; padding: 30px; border-radius: 15px; display: none; }
+        .result.success { background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%); border: 2px solid #4CAF50; }
+        .result.error { background: linear-gradient(135deg, #ffe8e8 0%, #fff0f0 100%); border: 2px solid #f44336; }
+        .quality-badge { 
+            display: inline-block; padding: 10px 20px; border-radius: 25px; font-size: 1.3em; font-weight: bold; margin: 10px; color: white;
+        }
+        .quality-excellent { background: linear-gradient(135deg, #4CAF50, #45a049); }
+        .quality-good { background: linear-gradient(135deg, #2196F3, #1976D2); }
+        .quality-fair { background: linear-gradient(135deg, #FF9800, #F57C00); }
+        .quality-poor { background: linear-gradient(135deg, #f44336, #d32f2f); }
+        .preview-image { max-width: 200px; max-height: 200px; border-radius: 10px; margin: 20px auto; display: block; }
+        .stats-section { margin-top: 40px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px; }
+        .stat-card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); text-align: center; }
+        .stat-number { font-size: 2em; font-weight: bold; color: #4CAF50; }
+        .stat-label { color: #666; margin-top: 5px; }
+        .demo-notice { 
+            background: linear-gradient(135deg, #FF9800, #F57C00); color: white; padding: 15px; border-radius: 10px; 
+            margin: 20px; text-align: center; font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>🍋 מזה איכות אתרוגים</h1>
+                    <p>בינה מלאכותית לזיהוי איכות אתרוגים</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="main">
+            <div class="demo-notice">
+                ⚠️ זהו מצב דמו - התוצאות מבוססות על אלגוריתם פשוט
+            </div>
+
+            <div class="upload-card">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📸</div>
+                    <div class="upload-text">
+                        <h3>העלה תמונת אתרוג</h3>
+                        <p>גרור תמונה לכאן או לחץ לבחירה</p>
+                    </div>
+                    <input type="file" id="fileInput" class="file-input" accept="image/*">
+                    <button class="btn btn-primary" onclick="document.getElementById(&#39;fileInput&#39;).click()">
+                        בחר תמונה
+                    </button>
+                <img src="data:image/jpeg;base64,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" class="preview-image" id="preview"></div>
+            </div>
+
+            <div class="loading" id="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>מנתח את התמונה...</p>
+            </div>
+
+            <div class="result success" id="result" style="display: block;">
+                <div id="resultContent">
+                <div style="text-align: center;">
+                    <h2>תוצאות הניתוח</h2>
+                    <div class="quality-badge quality-good">טוב</div>
+                    <div style="font-size: 1.5em; font-weight: bold; margin: 20px 0;">
+                        ביטחון: 87.3%
+                    </div>
+                    <p><strong>תיאור:</strong> אתרוג איכותי עם פגמים קלים, צבע טוב, מעט אי-סדירויות</p>
+                    <div style="margin-top: 20px;">
+                        <h3>הסתברויות:</h3>
+                        <div style="margin: 5px 0;">מעולה: 3.2%</div><div style="margin: 5px 0;">טוב: 89.3%</div><div style="margin: 5px 0;">בינוני: 5.1%</div><div style="margin: 5px 0;">גרוע: 2.4%</div>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <div class="stats-section">
+                <h2 style="text-align: center; color: white; margin-bottom: 20px;">📊 סטטיסטיקות</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalPredictions">1</div>
+                        <div class="stat-label">סה"כ ניבויים</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="avgConfidence">87.3%</div>
+                        <div class="stat-label">ביטחון ממוצע</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="excellentCount">0</div>
+                        <div class="stat-label">מעולה</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="goodCount">1</div>
+                        <div class="stat-label">טוב</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // נתונים גלובליים
+        let predictionHistory = JSON.parse(localStorage.getItem('etrogPredictions') || '[]');
+        
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const resultContent = document.getElementById('resultContent');
+
+        // תיאורי איכות
+        const qualityDescriptions = {
+            'excellent': {
+                'hebrew': 'מעולה',
+                'description': 'אתרוג מושלם ללא פגמים, צבע צהוב אחיד, עור חלק, צורה סדירה',
+                'color': '#4CAF50',
+                'icon': '🌟'
+            },
+            'good': {
+                'hebrew': 'טוב',
+                'description': 'אתרוג איכותי עם פגמים קלים, צבע טוב, מעט אי-סדירויות',
+                'color': '#2196F3',
+                'icon': '👍'
+            },
+            'fair': {
+                'hebrew': 'בינוני',
+                'description': 'אתרוג סביר עם פגמים בינוניים, צבע מעורב, אי-סדירויות נראות',
+                'color': '#FF9800',
+                'icon': '⚖️'
+            },
+            'poor': {
+                'hebrew': 'גרוע',
+                'description': 'אתרוג לא מתאים לשימוש, פגמים משמעותיים, צבע לא תקין',
+                'color': '#f44336',
+                'icon': '❌'
+            }
+        };
+
+        // אירועי גרירה ושחרור
+        uploadArea.addEventListener('dragover', (e) => { 
+            e.preventDefault(); 
+            uploadArea.classList.add('dragover'); 
+        });
+        
+        uploadArea.addEventListener('dragleave', () => { 
+            uploadArea.classList.remove('dragover'); 
+        });
+        
+        uploadArea.addEventListener('drop', (e) => { 
+            e.preventDefault(); 
+            uploadArea.classList.remove('dragover'); 
+            const files = e.dataTransfer.files; 
+            if (files.length > 0) { 
+                handleFile(files[0]); 
+            } 
+        });
+
+        fileInput.addEventListener('change', (e) => { 
+            if (e.target.files.length > 0) { 
+                handleFile(e.target.files[0]); 
+            } 
+        });
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) { 
+                showError('אנא בחר קובץ תמונה'); 
+                return; 
+            }
+            showPreview(file); 
+            analyzeImage(file);
+        }
+
+        function showPreview(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const preview = document.createElement('img');
+                preview.src = e.target.result; 
+                preview.className = 'preview-image'; 
+                preview.id = 'preview';
+                const existingPreview = document.getElementById('preview');
+                if (existingPreview) { 
+                    existingPreview.remove(); 
+                }
+                uploadArea.appendChild(preview);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function analyzeImage(file) {
+            showLoading();
+            
+            // סימולציה של ניתוח תמונה
+            setTimeout(() => {
+                const prediction = simulateImageAnalysis(file);
+                hideLoading();
+                showResult(prediction);
+                savePrediction(prediction);
+                updateStats();
+            }, 2000);
+        }
+
+        function simulateImageAnalysis(file) {
+            // אלגוריתם פשוט לניתוח תמונה
+            const qualities = ['excellent', 'good', 'fair', 'poor'];
+            
+            // בחירה אקראית עם משקלים
+            const weights = [0.3, 0.4, 0.2, 0.1]; // יותר סיכוי לטוב/מעולה
+            const random = Math.random();
+            let cumulative = 0;
+            let selectedQuality = 'good';
+            
+            for (let i = 0; i < qualities.length; i++) {
+                cumulative += weights[i];
+                if (random <= cumulative) {
+                    selectedQuality = qualities[i];
+                    break;
+                }
+            }
+            
+            // ביטחון אקראי בין 70-95%
+            const confidence = Math.random() * 0.25 + 0.7;
+            
+            // חישוב הסתברויות
+            const allProbabilities = {};
+            for (const quality of qualities) {
+                if (quality === selectedQuality) {
+                    allProbabilities[qualityDescriptions[quality]['hebrew']] = confidence;
+                } else {
+                    allProbabilities[qualityDescriptions[quality]['hebrew']] = Math.random() * 0.15 + 0.01;
+                }
+            }
+            
+            // נרמול
+            const total = Object.values(allProbabilities).reduce((sum, val) => sum + val, 0);
+            for (const key in allProbabilities) {
+                allProbabilities[key] = allProbabilities[key] / total;
+            }
+            
+            return {
+                'result_id': Date.now().toString(),
+                'predicted_class': selectedQuality,
+                'predicted_class_hebrew': qualityDescriptions[selectedQuality]['hebrew'],
+                'confidence': confidence,
+                'all_probabilities': allProbabilities,
+                'description': qualityDescriptions[selectedQuality]['description'],
+                'color': qualityDescriptions[selectedQuality]['color'],
+                'icon': qualityDescriptions[selectedQuality]['icon'],
+                'timestamp': new Date().toISOString(),
+                'filename': file.name
+            };
+        }
+
+        function showLoading() { 
+            loading.style.display = 'block'; 
+            result.style.display = 'none'; 
+        }
+        
+        function hideLoading() { 
+            loading.style.display = 'none'; 
+        }
+
+        function showResult(prediction) {
+            const qualityClass = `quality-${prediction.predicted_class}`;
+            resultContent.innerHTML = `
+                <div style="text-align: center;">
+                    <h2>תוצאות הניתוח</h2>
+                    <div class="quality-badge ${qualityClass}">${prediction.predicted_class_hebrew}</div>
+                    <div style="font-size: 1.5em; font-weight: bold; margin: 20px 0;">
+                        ביטחון: ${(prediction.confidence * 100).toFixed(1)}%
+                    </div>
+                    <p><strong>תיאור:</strong> ${prediction.description}</p>
+                    <div style="margin-top: 20px;">
+                        <h3>הסתברויות:</h3>
+                        ${Object.entries(prediction.all_probabilities).map(([quality, prob]) => 
+                            `<div style="margin: 5px 0;">${quality}: ${(prob * 100).toFixed(1)}%</div>`
+                        ).join('')}
+                    </div>
+                </div>
+            `;
+            result.className = 'result success'; 
+            result.style.display = 'block';
+        }
+
+        function showError(message) {
+            resultContent.innerHTML = `<div style="text-align: center; color: #f44336;"><h2>❌ שגיאה</h2><p>${message}</p></div>`;
+            result.className = 'result error'; 
+            result.style.display = 'block';
+        }
+
+        function savePrediction(prediction) {
+            predictionHistory.push(prediction);
+            // שמירה ב-localStorage
+            localStorage.setItem('etrogPredictions', JSON.stringify(predictionHistory));
+        }
+
+        function updateStats() {
+            const total = predictionHistory.length;
+            const avgConfidence = total > 0 ? 
+                (predictionHistory.reduce((sum, p) => sum + p.confidence, 0) / total * 100).toFixed(1) : 0;
+            
+            const excellentCount = predictionHistory.filter(p => p.predicted_class === 'excellent').length;
+            const goodCount = predictionHistory.filter(p => p.predicted_class === 'good').length;
+            
+            document.getElementById('totalPredictions').textContent = total;
+            document.getElementById('avgConfidence').textContent = avgConfidence + '%';
+            document.getElementById('excellentCount').textContent = excellentCount;
+            document.getElementById('goodCount').textContent = goodCount;
+        }
+
+        // טעינת סטטיסטיקות בהתחלה
+        updateStats();
+    </script>
+
+
+</body></html>

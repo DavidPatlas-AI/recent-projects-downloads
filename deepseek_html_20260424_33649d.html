@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מעבדת DIY — ערכות יצירה וטכנולוגיה לילדים</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0D1B2A; font-family: 'Heebo', sans-serif; }
+        
+        .hero {
+            background: linear-gradient(145deg, #0D1B2A, #1a2f4a);
+            padding: 60px 20px;
+            text-align: center;
+        }
+        
+        /* ===== לוגו מעוצב כמו בתמונה ===== */
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .logo-icon-box {
+            background: linear-gradient(135deg, #FF6B2B, #FF8C42);
+            width: 90px;
+            height: 90px;
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+            box-shadow: 0 8px 30px rgba(255,107,43,0.5);
+            position: relative;
+        }
+        
+        .logo-icon-box::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 25px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .logo-text-group {
+            text-align: right;
+            line-height: 1;
+        }
+        
+        .logo-line1 {
+            font-family: 'Heebo', sans-serif;
+            font-weight: 800;
+            font-size: 38px;
+            color: #FFD700;
+            letter-spacing: 2px;
+            line-height: 1;
+        }
+        
+        .logo-line2 {
+            font-family: 'Heebo', sans-serif;
+            font-weight: 900;
+            font-size: 48px;
+            color: #FFFFFF;
+            letter-spacing: 4px;
+            line-height: 1;
+            margin-top: -2px;
+        }
+        
+        .logo-line3 {
+            font-family: 'Heebo', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+            letter-spacing: 6px;
+            margin-top: 2px;
+        }
+        
+        /* ===== שאר העיצוב ===== */
+        .badge {
+            display: inline-block;
+            background: #FF6B2B;
+            color: white;
+            padding: 8px 24px;
+            border-radius: 40px;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+        
+        .hero p {
+            color: white;
+            font-size: 1.2rem;
+            margin: 20px 0;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .stat-box {
+            background: rgba(255,255,255,0.1);
+            padding: 15px 25px;
+            border-radius: 50px;
+            color: white;
+        }
+        .stat-box .num {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2rem;
+            color: #FFD700;
+        }
+        
+        .search-area {
+            background: white;
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .search-area input {
+            padding: 12px 20px;
+            border-radius: 50px;
+            border: 2px solid #ddd;
+            font-family: inherit;
+            width: 300px;
+        }
+        .search-area select {
+            padding: 12px 20px;
+            border-radius: 50px;
+            border: 2px solid #ddd;
+            font-family: inherit;
+        }
+        .search-area button {
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: none;
+            background: #0D1B2A;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        
+        .cats {
+            background: white;
+            padding: 10px;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #eee;
+        }
+        .cat-btn {
+            padding: 8px 20px;
+            border-radius: 50px;
+            border: 2px solid #eee;
+            background: white;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+        }
+        .cat-btn.active {
+            background: #FF6B2B;
+            color: white;
+            border-color: #FF6B2B;
+        }
+        
+        .products {
+            background: #f5f5f5;
+            padding: 30px 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .card:hover { transform: translateY(-5px); }
+        .card-image {
+            height: 160px;
+            background: linear-gradient(145deg, #f0f0f0, #e0e0e0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            cursor: pointer;
+            position: relative;
+        }
+        .card-body { padding: 15px; }
+        .card-body h3 { font-size: 1rem; margin-bottom: 10px; cursor: pointer; }
+        .card-body h3:hover { color: #FF6B2B; }
+        .card-age { color: #888; font-size: 0.9rem; margin-bottom: 10px; }
+        .card-link {
+            display: block;
+            background: #0D1B2A;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .card-link:hover { background: #FF6B2B; }
+        .badge-new {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #FF4D8D;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        
+        footer {
+            background: #0D1B2A;
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        @media (max-width: 600px) {
+            .logo-line1 { font-size: 28px; }
+            .logo-line2 { font-size: 36px; }
+            .logo-icon-box { width: 70px; height: 70px; font-size: 34px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <!-- ===== לוגו בדיוק כמו בתמונה ===== -->
+    <div class="logo-container">
+        <div class="logo-icon-box">🔬</div>
+        <div class="logo-text-group">
+            <div class="logo-line1">מעבדת</div>
+            <div class="logo-line2">DIY</div>
+            <div class="logo-line3">יצירה • אלקטרוניקה • רובוטיקה לילדים</div>
+        </div>
+    </div>
+    
+    <div class="badge">✨ 2026 ✨</div>
+    <p>ערכות יצירה, אלקטרוניקה ורובוטיקה לילדים — מומלצים מ‑AliExpress</p>
+    
+    <div class="stats">
+        <div class="stat-box"><div class="num">200+</div>מוצרים</div>
+        <div class="stat-box"><div class="num">5</div>קטגוריות</div>
+        <div class="stat-box"><div class="num">⭐4.8</div>דירוג</div>
+    </div>
+</div>
+
+<div class="search-area">
+    <input type="text" id="search" placeholder="🔍 חפש מוצר...">
+    <select id="age">
+        <option value="">כל הגילאים</option>
+        <option value="6+">6+</option>
+        <option value="8+">8+</option>
+        <option value="10+">10+</option>
+        <option value="12+">12+</option>
+        <option value="14+">14+</option>
+    </select>
+    <button onclick="resetFilters()">🧹 נקה</button>
+</div>
+
+<div class="cats" id="cats">
+    <button class="cat-btn active" data-cat="all">הכל</button>
+    <button class="cat-btn" data-cat="electronics">🔌 אלקטרוניקה</button>
+    <button class="cat-btn" data-cat="robotics">🤖 רובוטיקה</button>
+    <button class="cat-btn" data-cat="wood">🪵 עץ</button>
+    <button class="cat-btn" data-cat="science">🔬 מדע</button>
+    <button class="cat-btn" data-cat="art">🎨 יצירה</button>
+</div>
+
+<div class="products" id="products"></div>
+
+<footer>
+    <p>🔬 <strong>מעבדת DIY</strong> — ערכות יצירה וטכנולוגיה לילדים סקרנים</p>
+</footer>
+
+<script>
+const products = [
+    { name: "ערכת שעון LED DIY", emoji: "⏰", age: "10+", cat: "electronics", link: "" },
+    { name: "ערכת FM רדיו ללחמה", emoji: "📻", age: "12+", cat: "electronics", link: "" },
+    { name: "ערכת עין חרק LED", emoji: "👁️", age: "10+", cat: "electronics", link: "", isNew: true },
+    { name: "ערכת פסנתרון אלקטרוני", emoji: "🎹", age: "8+", cat: "electronics", link: "" },
+    { name: "ערכת גלאי שקרים", emoji: "🔍", age: "12+", cat: "electronics", link: "" },
+    { name: "ערכת קוביית LED 4x4x4", emoji: "💡", age: "12+", cat: "electronics", link: "" },
+    { name: "סליל טסלה מיני DIY", emoji: "⚡", age: "14+", cat: "electronics", link: "" },
+    { name: "ערכת מגבר אודיו DIY", emoji: "🔈", age: "12+", cat: "electronics", link: "" },
+    { name: "רובוט מכונית Arduino", emoji: "🚗", age: "10+", cat: "robotics", link: "" },
+    { name: "זרוע רובוטית Arduino", emoji: "🦾", age: "12+", cat: "robotics", link: "" },
+    { name: "ערכת Arduino מלאה", emoji: "💻", age: "10+", cat: "robotics", link: "" },
+    { name: "רובוט עוקב קו", emoji: "📏", age: "10+", cat: "robotics", link: "" },
+    { name: "ערכת micro:bit", emoji: "📟", age: "8+", cat: "robotics", link: "" },
+    { name: "מכונית בלוטות'", emoji: "📱", age: "10+", cat: "robotics", link: "" },
+    { name: "רחפן מיני DIY", emoji: "🚁", age: "14+", cat: "robotics", link: "" },
+    { name: "ערכת ESP32 IoT", emoji: "📶", age: "12+", cat: "robotics", link: "" },
+    { name: "גרמופון עץ תלת-ממד", emoji: "🎵", age: "12+", cat: "wood", link: "", isNew: true },
+    { name: "מנוע קיטור מעץ", emoji: "♨️", age: "12+", cat: "wood", link: "" },
+    { name: "מסלול כדורים מעץ", emoji: "🔮", age: "8+", cat: "wood", link: "" },
+    { name: "שעון גלגלי שיניים", emoji: "⏰", age: "12+", cat: "wood", link: "" },
+    { name: "פינבול מעץ DIY", emoji: "🎮", age: "8+", cat: "wood", link: "" },
+    { name: "קטפולטה מעץ", emoji: "🏹", age: "10+", cat: "wood", link: "" },
+    { name: "קרוסלה מעץ", emoji: "🎠", age: "8+", cat: "wood", link: "" },
+    { name: "טנק עץ תלת-ממד", emoji: "🛡️", age: "10+", cat: "wood", link: "" },
+    { name: "ערכת כימיה לילדים", emoji: "🧪", age: "8+", cat: "science", link: "" },
+    { name: "מיקרוסקופ לילדים", emoji: "🔬", age: "8+", cat: "science", link: "" },
+    { name: "טלסקופ למתחילים", emoji: "🔭", age: "6+", cat: "science", link: "" },
+    { name: "דגם מערכת השמש", emoji: "🪐", age: "6+", cat: "science", link: "" },
+    { name: "גידול קריסטלים", emoji: "💎", age: "8+", cat: "science", link: "" },
+    { name: "ערכת הר געש", emoji: "🌋", age: "6+", cat: "science", link: "" },
+    { name: "מכונית סולארית", emoji: "☀️", age: "6+", cat: "science", link: "" },
+    { name: "ערכת סינון מים", emoji: "💧", age: "8+", cat: "science", link: "" },
+    { name: "עט תלת-ממד לילדים", emoji: "✏️", age: "8+", cat: "art", link: "" },
+    { name: "ערכת שרף UV", emoji: "🌟", age: "10+", cat: "art", link: "" },
+    { name: "ערכת ציור אור LED", emoji: "💡", age: "6+", cat: "art", link: "" },
+    { name: "נול אריגה לילדים", emoji: "🧶", age: "6+", cat: "art", link: "" },
+    { name: "אוריגמי לילדים", emoji: "🦢", age: "6+", cat: "art", link: "" },
+    { name: "הכנת נרות DIY", emoji: "🕯️", age: "10+", cat: "art", link: "" },
+    { name: "טרריום זכוכית", emoji: "🌿", age: "8+", cat: "art", link: "" },
+    { name: "תכשיטי שרף DIY", emoji: "💍", age: "10+", cat: "art", link: "" }
+];
+
+const grid = document.getElementById('products');
+const searchInput = document.getElementById('search');
+const ageSelect = document.getElementById('age');
+let currentCat = 'all';
+
+function getUrl(name) {
+    const aff = localStorage.getItem('aff') || '';
+    return aff ? `https://s.click.aliexpress.com/e/_${aff}` : `https://www.aliexpress.com/wholesale?SearchText=${encodeURIComponent(name)}`;
+}
+
+function render() {
+    const q = searchInput.value.trim();
+    const age = ageSelect.value;
+    
+    let filtered = products.filter(p => {
+        if (currentCat !== 'all' && p.cat !== currentCat) return false;
+        if (age && p.age !== age) return false;
+        if (q && !p.name.includes(q)) return false;
+        return true;
+    });
+    
+    grid.innerHTML = filtered.map(p => `
+        <div class="card">
+            <div class="card-image" onclick="alert('${p.name}\\n\\n🧰 מה צריך:\\n• ערכת ${p.name}\\n• מברג קטן\\n• סוללות\\n\\n🔨 שלבים:\\n1. פתח אריזה\\n2. עקוב אחר תרשים\\n3. חבר רכיבים\\n4. תהנה!')">
+                ${p.isNew ? '<span class="badge-new">🆕 חדש</span>' : ''}
+                ${p.emoji}
+            </div>
+            <div class="card-body">
+                <h3 onclick="alert('${p.name}\\n\\n🧰 מה צריך:\\n• ערכת ${p.name}\\n• מברג קטן\\n• סוללות\\n\\n🔨 שלבים:\\n1. פתח אריזה\\n2. עקוב אחר תרשים\\n3. חבר רכיבים\\n4. תהנה!')">${p.name}</h3>
+                <div class="card-age">👶 גיל: ${p.age}</div>
+                <a href="${getUrl(p.name)}" target="_blank" class="card-link">🛒 קנה ב-AliExpress</a>
+            </div>
+        </div>
+    `).join('');
+}
+
+function resetFilters() {
+    searchInput.value = '';
+    ageSelect.value = '';
+    currentCat = 'all';
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('[data-cat="all"]').classList.add('active');
+    render();
+}
+
+searchInput.addEventListener('input', render);
+ageSelect.addEventListener('change', render);
+
+document.getElementById('cats').addEventListener('click', e => {
+    if (e.target.classList.contains('cat-btn')) {
+        currentCat = e.target.dataset.cat;
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        render();
+    }
+});
+
+render();
+</script>
+
+</body>
+</html>

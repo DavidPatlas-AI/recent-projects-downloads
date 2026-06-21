@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מעבדת DIY — ערכות יצירה וטכנולוגיה לילדים</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Heebo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FFD700;
+    --orange: #FF6B2B;
+    --teal: #00C9A7;
+    --navy: #0D1B2A;
+    --pink: #FF4D8D;
+    --purple: #7B2FBE;
+    --white: #FFFDF7;
+    --card-bg: #FFFFFF;
+    --shadow: 0 4px 20px rgba(13,27,42,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    color: var(--navy);
+    font-family: 'Heebo', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: linear-gradient(135deg, #0D1B2A 0%, #1a2f4a 50%, #0D1B2A 100%);
+    padding: 60px 20px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(255,107,43,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 30%, rgba(0,201,167,0.12) 0%, transparent 60%);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--orange);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    color: var(--yellow);
+    line-height: 1.1;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .hero h1 span { color: var(--teal); }
+  .hero p {
+    color: rgba(255,255,255,0.75);
+    font-size: 1.15rem;
+    max-width: 560px;
+    margin: 0 auto 32px;
+    position: relative;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    color: var(--yellow);
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 1px;
+  }
+
+  /* ===== SEARCH ===== */
+  .search-bar {
+    background: var(--white);
+    padding: 24px 20px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.2);
+  }
+  .search-bar input {
+    padding: 12px 20px;
+    border: 2px solid #e0ddd4;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-family: 'Heebo', sans-serif;
+    width: 320px;
+    outline: none;
+    transition: border 0.2s;
+  }
+  .search-bar input:focus { border-color: var(--orange); }
+  .search-bar select {
+    padding: 12px 18px;
+    border: 2px solid #e0ddd4;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-family: 'Heebo', sans-serif;
+    background: white;
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* ===== CATEGORIES NAV ===== */
+  .cat-nav {
+    background: var(--white);
+    padding: 0 20px 16px;
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    justify-content: center;
+    flex-wrap: wrap;
+    border-bottom: 3px solid #f0ede4;
+  }
+  .cat-btn {
+    background: none;
+    border: 2px solid transparent;
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-family: 'Heebo', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .cat-btn:hover, .cat-btn.active {
+    background: var(--orange);
+    color: white;
+    border-color: var(--orange);
+  }
+
+  /* ===== MAIN ===== */
+  main {
+    background: var(--white);
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 3px solid currentColor;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* ===== PRODUCT GRID ===== */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px;
+    margin-bottom: 56px;
+  }
+
+  .product-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.25s, box-shadow 0.25s;
+    border: 2px solid transparent;
+    display: flex;
+    flex-direction: column;
+  }
+  .product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 40px rgba(13,27,42,0.18);
+    border-color: var(--orange);
+  }
+
+  .card-image {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    position: relative;
+  }
+
+  .card-body {
+    padding: 18px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-category {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .card-title {
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.4;
+    margin-bottom: 10px;
+    flex: 1;
+  }
+
+  .card-age {
+    font-size: 0.8rem;
+    color: #888;
+    margin-bottom: 14px;
+  }
+
+  .card-link {
+    display: block;
+    background: var(--navy);
+    color: white;
+    text-align: center;
+    padding: 10px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+  }
+  .card-link:hover { background: var(--orange); }
+  .card-link.placeholder {
+    background: #e8e4da;
+    color: #aaa;
+    cursor: default;
+  }
+
+  .badge-new {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--pink);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  /* ===== COLORS PER CATEGORY ===== */
+  .cat-electronics .card-image { background: linear-gradient(135deg, #fff9e6, #fff0cc); }
+  .cat-electronics .card-category { color: var(--orange); }
+  .cat-electronics .section-title { color: var(--orange); }
+
+  .cat-robotics .card-image { background: linear-gradient(135deg, #e6fff9, #ccfff0); }
+  .cat-robotics .card-category { color: var(--teal); }
+  .cat-robotics .section-title { color: var(--teal); }
+
+  .cat-wood .card-image { background: linear-gradient(135deg, #fff4e6, #ffe8cc); }
+  .cat-wood .card-category { color: #c07a30; }
+  .cat-wood .section-title { color: #c07a30; }
+
+  .cat-science .card-image { background: linear-gradient(135deg, #f0e6ff, #e0ccff); }
+  .cat-science .card-category { color: var(--purple); }
+  .cat-science .section-title { color: var(--purple); }
+
+  .cat-art .card-image { background: linear-gradient(135deg, #ffe6f0, #ffcce0); }
+  .cat-art .card-category { color: var(--pink); }
+  .cat-art .section-title { color: var(--pink); }
+
+  /* ===== HIDDEN ===== */
+  .hidden { display: none !important; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    padding: 32px 20px;
+    font-size: 0.85rem;
+  }
+  footer strong { color: var(--yellow); }
+
+  /* ===== COUNT BADGE ===== */
+  .count-badge {
+    background: var(--navy);
+    color: white;
+    font-size: 0.8rem;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-right: auto;
+  }
+
+  @media (max-width: 600px) {
+    .product-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+    .search-bar input { width: 100%; }
+    .hero h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">✨ ערכות DIY מומלצות</div>
+  <h1>מעבדת <span>DIY</span> 🔬</h1>
+  <p>ערכות יצירה, אלקטרוניקה ורובוטיקה לילדים — מאותרות ומומלצות, מ-AliExpress</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">200+</div><div class="stat-label">מוצרים</div></div>
+    <div class="stat"><div class="stat-num">5</div><div class="stat-label">קטגוריות</div></div>
+    <div class="stat"><div class="stat-num">כל</div><div class="stat-label">הגילאים</div></div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="🔍 חפש מוצר..." oninput="filterProducts()">
+  <select id="ageFilter" onchange="filterProducts()">
+    <option value="">כל הגילאים</option>
+    <option value="6+">6+</option>
+    <option value="8+">8+</option>
+    <option value="10+">10+</option>
+    <option value="14+">14+</option>
+  </select>
+</div>
+
+<!-- CATEGORY NAV -->
+<div class="cat-nav">
+  <button class="cat-btn active" onclick="showCategory('all', this)">הכל</button>
+  <button class="cat-btn" onclick="showCategory('electronics', this)">🔌 אלקטרוניקה</button>
+  <button class="cat-btn" onclick="showCategory('robotics', this)">🤖 רובוטיקה</button>
+  <button class="cat-btn" onclick="showCategory('wood', this)">🪵 עץ ומכאניקה</button>
+  <button class="cat-btn" onclick="showCategory('science', this)">🔬 מדע</button>
+  <button class="cat-btn" onclick="showCategory('art', this)">🎨 יצירה</button>
+</div>
+
+<main>
+
+<!-- ===== אלקטרוניקה ===== -->
+<section id="sec-electronics" class="cat-electronics">
+  <h2 class="section-title">🔌 אלקטרוניקה ולחמה <span class="count-badge">40 מוצרים</span></h2>
+  <div class="product-grid" id="grid-electronics">
+  </div>
+</section>
+
+<!-- ===== רובוטיקה ===== -->
+<section id="sec-robotics" class="cat-robotics">
+  <h2 class="section-title">🤖 רובוטיקה ותכנות <span class="count-badge">40 מוצרים</span></h2>
+  <div class="product-grid" id="grid-robotics">
+  </div>
+</section>
+
+<!-- ===== עץ ===== -->
+<section id="sec-wood" class="cat-wood">
+  <h2 class="section-title">🪵 עץ ומכאניקה <span class="count-badge">40 מוצרים</span></h2>
+  <div class="product-grid" id="grid-wood">
+  </div>
+</section>
+
+<!-- ===== מדע ===== -->
+<section id="sec-science" class="cat-science">
+  <h2 class="section-title">🔬 מדע וניסויים <span class="count-badge">40 מוצרים</span></h2>
+  <div class="product-grid" id="grid-science">
+  </div>
+</section>
+
+<!-- ===== אמנות ===== -->
+<section id="sec-art" class="cat-art">
+  <h2 class="section-title">🎨 יצירה וטכנולוגיה <span class="count-badge">40 מוצרים</span></h2>
+  <div class="product-grid" id="grid-art">
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>🔬 <strong>מעבדת DIY</strong> — כל הקישורים מובילים ל-AliExpress</p>
+  <p style="margin-top:8px;">בנוי עם ❤️ לילדים סקרנים בכל גיל</p>
+</footer>
+
+<script>
+const products = {
+  electronics: [
+    { name: "ערכת שעון LED DIY ללחמה", emoji: "⏰", age: "10+", link: "" },
+    { name: "ערכת FM רדיו ללחמה למתחילים", emoji: "📻", age: "12+", link: "" },
+    { name: "ערכת עין חרק Weevil Eye LED", emoji: "👁️", age: "10+", link: "https://www.aliexpress.com", isNew: true },
+    { name: "ערכת פסנתרון אלקטרוני DIY", emoji: "🎹", age: "8+", link: "" },
+    { name: "ערכת גלאי שקרים אלקטרוני", emoji: "🔍", age: "12+", link: "" },
+    { name: "ערכת גלאי מתכות Arduino", emoji: "🧲", age: "12+", link: "" },
+    { name: "ערכת תרמין אופטי מוזיקלי", emoji: "🎵", age: "10+", link: "" },
+    { name: "אוסצילוסקופ DIY למתחילים", emoji: "📊", age: "14+", link: "" },
+    { name: "ערכת מקליט קול DIY", emoji: "🎙️", age: "10+", link: "" },
+    { name: "ערכת קוביית LED 4x4x4", emoji: "💡", age: "12+", link: "" },
+    { name: "ערכת קובייה אלקטרונית DIY", emoji: "🎲", age: "10+", link: "" },
+    { name: "ערכת אזעקת אבטחה DIY", emoji: "🚨", age: "10+", link: "" },
+    { name: "ערכת תרמין אור חיישן", emoji: "🌈", age: "10+", link: "" },
+    { name: "ערכת רדיו AM ללחמה", emoji: "📡", age: "12+", link: "" },
+    { name: "שלט LED גולל DIY", emoji: "✨", age: "10+", link: "" },
+    { name: "ערכת נר אלקטרוני מהבהב", emoji: "🕯️", age: "8+", link: "" },
+    { name: "ערכת חיישן מגע LED DIY", emoji: "👆", age: "8+", link: "" },
+    { name: "ערכת LED מופעל קול", emoji: "🔊", age: "8+", link: "" },
+    { name: "ערכת מד מתח DIY ללחמה", emoji: "⚡", age: "12+", link: "" },
+    { name: "ערכת תצוגת טמפרטורה Arduino", emoji: "🌡️", age: "10+", link: "" },
+    { name: "ערכת מד קצב לב DIY", emoji: "❤️", age: "10+", link: "" },
+    { name: "שעון חול אלקטרוני LED DIY", emoji: "⏳", age: "10+", link: "" },
+    { name: "ערכת נבל לייזר אלקטרוני", emoji: "🎸", age: "12+", link: "" },
+    { name: "ערכת אורגן צבע ואור", emoji: "🌟", age: "10+", link: "" },
+    { name: "ערכת שערי לוגיקה DIY", emoji: "🔢", age: "14+", link: "" },
+    { name: "ערכת קוד מורס DIY", emoji: "📟", age: "10+", link: "" },
+    { name: "ערכת צרצר אלקטרוני DIY", emoji: "🦗", age: "8+", link: "" },
+    { name: "ערכת מרדף LED ללחמה", emoji: "💫", age: "10+", link: "" },
+    { name: "ערכת תצוגת קבל DIY", emoji: "🔋", age: "12+", link: "" },
+    { name: "ערכת שלט אינפרא אדום DIY", emoji: "🕹️", age: "10+", link: "" },
+    { name: "ערכת גנרטור פונקציות DIY", emoji: "〰️", age: "14+", link: "" },
+    { name: "בקר מהירות מנוע PWM DIY", emoji: "⚙️", age: "12+", link: "" },
+    { name: "ערכת מצפן אלקטרוני DIY", emoji: "🧭", age: "10+", link: "" },
+    { name: "ערכת מונה גייגר DIY", emoji: "☢️", age: "14+", link: "" },
+    { name: "סליל טסלה מיני DIY", emoji: "⚡", age: "14+", link: "" },
+    { name: "ערכת פרויקטים NE555 DIY", emoji: "🔧", age: "12+", link: "" },
+    { name: "ערכת מגבר אודיו DIY ללחמה", emoji: "🔈", age: "12+", link: "" },
+    { name: "ערכת מנגינת באזר DIY", emoji: "🎶", age: "8+", link: "" },
+    { name: "ערכת מטרונום אלקטרוני DIY", emoji: "🎼", age: "10+", link: "" },
+    { name: "ערכת אפקט אור סטרובו DIY", emoji: "💥", age: "10+", link: "" },
+  ],
+  robotics: [
+    { name: "רובוט מכונית חכמה 4WD Arduino", emoji: "🚗", age: "10+", link: "" },
+    { name: "רובוט ציור קיר כבל פלוטר", emoji: "🎨", age: "12+", link: "https://www.aliexpress.com", isNew: true },
+    { name: "זרוע רובוטית Arduino DIY", emoji: "🦾", age: "12+", link: "" },
+    { name: "רובוט עוקב קו Arduino", emoji: "📏", age: "10+", link: "" },
+    { name: "רובוט מונע מכשולים DIY", emoji: "🚧", age: "10+", link: "" },
+    { name: "ערכת מתחיל Arduino מלאה", emoji: "💻", age: "10+", link: "" },
+    { name: "ערכת מתחיל Raspberry Pi", emoji: "🍓", age: "12+", link: "" },
+    { name: "ערכת micro:bit עם חיישנים", emoji: "📟", age: "8+", link: "" },
+    { name: "ערכת מתחיל ESP32 IoT", emoji: "📶", age: "12+", link: "" },
+    { name: "ערכת חיישני Arduino Nano", emoji: "🔬", age: "10+", link: "" },
+    { name: "רובוט מאזן 2 גלגלים Arduino", emoji: "⚖️", age: "12+", link: "" },
+    { name: "רובוט עכביש Hexapod Arduino", emoji: "🕷️", age: "12+", link: "" },
+    { name: "מכונית RC בלוטות' DIY", emoji: "📱", age: "10+", link: "" },
+    { name: "רובוט WiFi נשלט DIY", emoji: "📡", age: "12+", link: "" },
+    { name: "יד רובוטית אצבעות Arduino", emoji: "🤚", age: "12+", link: "" },
+    { name: "מכונת חריטה לייזר מיני CNC", emoji: "✂️", age: "14+", link: "" },
+    { name: "נתב CNC 3 צירים מיני", emoji: "🔩", age: "14+", link: "" },
+    { name: "תחנת מזג אוויר Arduino DIY", emoji: "🌤️", age: "10+", link: "" },
+    { name: "ערכת בית חכם Arduino", emoji: "🏠", age: "12+", link: "" },
+    { name: "ערכת רמזורים Arduino לימוד", emoji: "🚦", age: "8+", link: "" },
+    { name: "ערכת RFID בקרת כניסה Arduino", emoji: "🔑", age: "12+", link: "" },
+    { name: "ערכת חיישן אולטרה סאונד Arduino", emoji: "📡", age: "10+", link: "" },
+    { name: "ערכת שליטת סרוו Arduino", emoji: "⚙️", age: "10+", link: "" },
+    { name: "ערכת מנוע צעד Arduino", emoji: "🔄", age: "12+", link: "" },
+    { name: "ערכת תצוגת LCD Arduino", emoji: "🖥️", age: "10+", link: "" },
+    { name: "ערכת מתחיל NodeMCU IoT", emoji: "☁️", age: "12+", link: "" },
+    { name: "ערכת מסגרת מנועי רחפן DIY", emoji: "🚁", age: "14+", link: "" },
+    { name: "ערכת עוקב שמש Arduino", emoji: "☀️", age: "12+", link: "" },
+    { name: "ערכת שליטה קולית Arduino", emoji: "🎤", age: "10+", link: "" },
+    { name: "ערכת חיישן מחווה Arduino", emoji: "👋", age: "10+", link: "" },
+    { name: "שלדת טנק רובוטית עם מנועים", emoji: "🛡️", age: "10+", link: "" },
+    { name: "רובוט הולך שתי רגליים Arduino", emoji: "🚶", age: "12+", link: "" },
+    { name: "ערכת OLED Arduino DIY", emoji: "📺", age: "10+", link: "" },
+    { name: "פסנתר בלוטות' Arduino DIY", emoji: "🎹", age: "10+", link: "" },
+    { name: "ערכת השקיית צמחים אוטו Arduino", emoji: "🌱", age: "10+", link: "" },
+    { name: "רובוט כיבוי אש Arduino", emoji: "🔥", age: "12+", link: "" },
+    { name: "רובוט פותר מבוכים DIY", emoji: "🗺️", age: "12+", link: "" },
+    { name: "ערכת מצלמת אבטחה Arduino", emoji: "📷", age: "12+", link: "" },
+    { name: "מכונית עצמאית מיני Arduino", emoji: "🤖", age: "12+", link: "" },
+    { name: "ערכת ויזואליזר מוזיקה LED Arduino", emoji: "🎵", age: "10+", link: "" },
+  ],
+  wood: [
+    { name: "גרמופון עץ תלת-ממדי פאזל", emoji: "🎵", age: "12+", link: "https://www.aliexpress.com", isNew: true },
+    { name: "מנוע קיטור מעץ דגם", emoji: "♨️", age: "12+", link: "" },
+    { name: "גלגל ענק מעץ מכאני", emoji: "🎡", age: "10+", link: "" },
+    { name: "שעון גלגלי שיניים מעץ", emoji: "⏰", age: "12+", link: "" },
+    { name: "מסלול כדורים מעץ DIY", emoji: "🔮", age: "8+", link: "" },
+    { name: "טנק מעץ פאזל תלת-ממדי", emoji: "🛡️", age: "10+", link: "" },
+    { name: "מטוס מדחף מעץ DIY", emoji: "✈️", age: "8+", link: "" },
+    { name: "טחנת רוח מכאנית מעץ", emoji: "💨", age: "10+", link: "" },
+    { name: "עגורן בנייה מעץ DIY", emoji: "🏗️", age: "10+", link: "" },
+    { name: "קטפולטה פיזיקה מעץ", emoji: "🏹", age: "10+", link: "" },
+    { name: "טרבושה דגם מעץ", emoji: "⚔️", age: "12+", link: "" },
+    { name: "אקדח גומיות מעץ DIY", emoji: "🎯", age: "8+", link: "" },
+    { name: "קשת מעץ DIY", emoji: "🏹", age: "10+", link: "" },
+    { name: "אופנוע מעץ פאזל תלת-ממדי", emoji: "🏍️", age: "10+", link: "" },
+    { name: "אנייה מעץ דגם בנייה", emoji: "⛵", age: "12+", link: "" },
+    { name: "בית ארכיטקטורה מעץ DIY", emoji: "🏠", age: "10+", link: "" },
+    { name: "רכבת הרים מעץ דגם", emoji: "🎢", age: "12+", link: "" },
+    { name: "קופסת מוזיקה פסנתר מעץ", emoji: "🎹", age: "10+", link: "" },
+    { name: "קלידוסקופ מעץ DIY", emoji: "🌈", age: "8+", link: "" },
+    { name: "מאזניים פיזיקה מעץ", emoji: "⚖️", age: "8+", link: "" },
+    { name: "פריסקופ מעץ מדע DIY", emoji: "🔭", age: "8+", link: "" },
+    { name: "טלסקופ מעץ דגם DIY", emoji: "🔭", age: "10+", link: "" },
+    { name: "ג'ירוסקופ מעץ פיזיקה", emoji: "🌀", age: "10+", link: "" },
+    { name: "פינבול מעץ DIY", emoji: "🎮", age: "8+", link: "" },
+    { name: "שחמט מעץ DIY להרכבה", emoji: "♟️", age: "8+", link: "" },
+    { name: "רכבת גלגלי שיניים מעץ", emoji: "⚙️", age: "10+", link: "" },
+    { name: "אוטומטה דמות הולכת מעץ", emoji: "🚶", age: "12+", link: "" },
+    { name: "מחפר הידרולי מעץ DIY", emoji: "🚜", age: "10+", link: "" },
+    { name: "מגדל דומינו מעץ", emoji: "🏛️", age: "6+", link: "" },
+    { name: "קופסת חידה סודית מעץ", emoji: "🗝️", age: "10+", link: "" },
+    { name: "מסוק רוטור מעץ דגם", emoji: "🚁", age: "10+", link: "" },
+    { name: "גשר הנדסה מעץ DIY", emoji: "🌉", age: "10+", link: "" },
+    { name: "מערכת גלגלת מעץ", emoji: "🔄", age: "8+", link: "" },
+    { name: "מנגנון קמה מעץ DIY", emoji: "⚙️", age: "12+", link: "" },
+    { name: "כרכרה סובבת מעץ DIY", emoji: "🌀", age: "8+", link: "" },
+    { name: "גשר מרים מעץ דגם", emoji: "🌁", age: "10+", link: "" },
+    { name: "קרוסלה מכאנית מעץ DIY", emoji: "🎠", age: "8+", link: "" },
+    { name: "אוסצילטור הרמוני מעץ", emoji: "〰️", age: "12+", link: "" },
+    { name: "בורג ארכימדס מעץ DIY", emoji: "🔩", age: "10+", link: "" },
+    { name: "ערכת ירי מטרה STEM מעץ", emoji: "🎯", age: "8+", link: "https://www.aliexpress.com", isNew: true },
+  ],
+  science: [
+    { name: "ערכת ניסויי כימיה לילדים", emoji: "🧪", age: "8+", link: "" },
+    { name: "ערכת גידול הידרופוני לילדים", emoji: "🌿", age: "6+", link: "" },
+    { name: "ערכת גידול קריסטלים", emoji: "💎", age: "8+", link: "" },
+    { name: "ערכת ניסוי הר געש DIY", emoji: "🌋", age: "6+", link: "" },
+    { name: "דגם מערכת השמש לילדים", emoji: "🪐", age: "6+", link: "" },
+    { name: "לוח מעגלי חשמל לילדים", emoji: "⚡", age: "8+", link: "" },
+    { name: "ערכת ריחוף מגנטי מדע", emoji: "🧲", age: "10+", link: "" },
+    { name: "טלסקופ מתחיל לילדים", emoji: "🔭", age: "6+", link: "" },
+    { name: "מיקרוסקופ מתחיל לילדים", emoji: "🔬", age: "8+", link: "" },
+    { name: "ערכת בניית דגם DNA", emoji: "🧬", age: "10+", link: "" },
+    { name: "שלד אנטומיה לילדים", emoji: "💀", age: "8+", link: "" },
+    { name: "דגם מוח אנושי DIY", emoji: "🧠", age: "10+", link: "" },
+    { name: "סימולטור רעידות אדמה", emoji: "🌍", age: "10+", link: "" },
+    { name: "ערכת סינון מים מדע", emoji: "💧", age: "8+", link: "" },
+    { name: "ערכת טורבינת רוח גנרטור", emoji: "💨", age: "10+", link: "" },
+    { name: "מכונית סולארית DIY לילדים", emoji: "☀️", age: "6+", link: "" },
+    { name: "ערכת ריחוף אלקטרומגנטי", emoji: "✨", age: "12+", link: "" },
+    { name: "מנוע סטירלינג חום DIY", emoji: "🔥", age: "12+", link: "" },
+    { name: "גנרטור ואן דה גראף מיני", emoji: "⚡", age: "12+", link: "" },
+    { name: "זרוע רובוטית הידרולית מדע", emoji: "💧", age: "10+", link: "" },
+    { name: "ערכת פנאומטית מדע לילדים", emoji: "💨", age: "10+", link: "" },
+    { name: "ניסוי ברנולי פיזיקה DIY", emoji: "🌪️", age: "10+", link: "" },
+    { name: "ערכת פריזמה ואופטיקה", emoji: "🌈", age: "8+", link: "" },
+    { name: "ספקטרוסקופ DIY מדע", emoji: "🌈", age: "12+", link: "" },
+    { name: "ערכת בדיקת pH לילדים", emoji: "🧫", age: "8+", link: "" },
+    { name: "ערכת הכנת סליים מדע", emoji: "🟢", age: "6+", link: "" },
+    { name: "ערכת שיגור רקטות פיזיקה", emoji: "🚀", age: "8+", link: "" },
+    { name: "ניסוי פיזיקה טרבושה DIY", emoji: "🏹", age: "10+", link: "" },
+    { name: "רחפת DIY מדע לילדים", emoji: "🛸", age: "10+", link: "" },
+    { name: "ג'ירוסקופ הדגמת פיזיקה", emoji: "🌀", age: "10+", link: "" },
+    { name: "ניסוי לחץ אוויר DIY", emoji: "💨", age: "8+", link: "" },
+    { name: "ערכת עמוד צפיפות מדע", emoji: "🌡️", age: "8+", link: "" },
+    { name: "ניסוי אלקטרוליזה מדע", emoji: "⚡", age: "12+", link: "" },
+    { name: "ניסוי פוטוסינתזה ילדים", emoji: "🌱", age: "6+", link: "" },
+    { name: "כרומטוגרפיה מדע לילדים", emoji: "🌈", age: "8+", link: "" },
+    { name: "ערכת הכנת סבון מדע", emoji: "🫧", age: "6+", link: "" },
+    { name: "ערכת גשר נייר הנדסה", emoji: "🌉", age: "8+", link: "" },
+    { name: "ערכת תצפית חרקים לילדים", emoji: "🦋", age: "6+", link: "" },
+    { name: "ערכת חפירת מאובנים דינוזאורים", emoji: "🦴", age: "6+", link: "" },
+    { name: "ערכת בניית כיפה גיאודזית", emoji: "🔵", age: "10+", link: "" },
+  ],
+  art: [
+    { name: "עט הדפסה תלת-ממדית לילדים", emoji: "✏️", age: "8+", link: "" },
+    { name: "ערכת אמנות שרף UV למתחילים", emoji: "🌟", age: "10+", link: "" },
+    { name: "ערכת מדבקות מעגלים Circuit Sticker", emoji: "💡", age: "8+", link: "" },
+    { name: "ערכת ציור אור LED", emoji: "💡", age: "6+", link: "" },
+    { name: "ערכת ציור עם דיו מוליך", emoji: "✍️", age: "8+", link: "" },
+    { name: "ערכת מעגלי נייר אלקטרוניקה", emoji: "📄", age: "8+", link: "" },
+    { name: "ערכת תפירה אלקטרונית e-Textile", emoji: "🧵", age: "10+", link: "" },
+    { name: "ערכת המצאה Makey Makey", emoji: "🎮", age: "8+", link: "" },
+    { name: "ערכת נול אריגה לילדים", emoji: "🧶", age: "6+", link: "" },
+    { name: "ערכת חריטת עור לילדים", emoji: "✂️", age: "8+", link: "" },
+    { name: "ערכת פסיפס אריחים לילדים", emoji: "🎨", age: "6+", link: "" },
+    { name: "ערכת אמנות חול בבקבוק", emoji: "🏜️", age: "6+", link: "" },
+    { name: "ערכת צמיד חברות נול", emoji: "🌈", age: "6+", link: "" },
+    { name: "ערכת חרוזים נמסים פגבורד", emoji: "🔶", age: "6+", link: "" },
+    { name: "ערכת צביעת טאי-דאי שלמה", emoji: "🌀", age: "6+", link: "" },
+    { name: "ערכת אמנות שעווה בטיק", emoji: "🎨", age: "10+", link: "" },
+    { name: "ערכת חימר לייבוש אוויר לילדים", emoji: "🏺", age: "6+", link: "" },
+    { name: "ערכת חול קינטי מדע DIY", emoji: "🏖️", age: "6+", link: "" },
+    { name: "ערכת אוריגמי לילדים", emoji: "🦢", age: "6+", link: "" },
+    { name: "ערכת דקופאז' למתחילים", emoji: "🌸", age: "8+", link: "" },
+    { name: "ערכת הכנת נרות DIY", emoji: "🕯️", age: "10+", link: "" },
+    { name: "ערכת גילוף סבון DIY", emoji: "🫧", age: "8+", link: "" },
+    { name: "ערכת פרחים לחוצים אמנות", emoji: "🌸", age: "6+", link: "" },
+    { name: "ערכת בניית טרריום זכוכית", emoji: "🌿", age: "8+", link: "" },
+    { name: "ערכת מקרמה למתחילים", emoji: "🪢", age: "8+", link: "" },
+    { name: "ערכת חותמת בלוק לילדים", emoji: "🖨️", age: "6+", link: "" },
+    { name: "ערכת הכנת תג אמייל", emoji: "✨", age: "10+", link: "" },
+    { name: "ערכת תכשיטי שרף DIY", emoji: "💍", age: "10+", link: "" },
+    { name: "ערכת סריגת מחט פלט", emoji: "🧵", age: "8+", link: "" },
+    { name: "ערכת כריכת ספרים DIY", emoji: "📚", age: "10+", link: "" },
+    { name: "ערכת קליגרפיה לילדים", emoji: "✍️", age: "8+", link: "" },
+    { name: "ערכת אמנות שיש צבע", emoji: "🌀", age: "8+", link: "" },
+    { name: "ערכת רקמה על חישוק למתחילים", emoji: "🌺", age: "8+", link: "" },
+    { name: "ערכת חריכת עץ פירוגרפיה", emoji: "🔥", age: "10+", link: "" },
+    { name: "ערכת ויטראז' אפקט אמנות", emoji: "🌈", age: "8+", link: "" },
+    { name: "ערכת חריטת גרד לילדים", emoji: "⭐", age: "6+", link: "" },
+    { name: "ערכת ציור נקודות Aboriginal", emoji: "🎨", age: "8+", link: "" },
+    { name: "ערכת חיתוך לינוקאט הדפסה", emoji: "🖨️", age: "10+", link: "" },
+    { name: "ערכת מחברת ואשי טייפ", emoji: "📔", age: "6+", link: "" },
+    { name: "ערכת פסל פפיר מאשה DIY", emoji: "🎭", age: "6+", link: "" },
+  ]
+};
+
+// Render all products
+function renderProducts() {
+  Object.keys(products).forEach(cat => {
+    const grid = document.getElementById('grid-' + cat);
+    grid.innerHTML = '';
+    products[cat].forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = 'product-card cat-' + cat;
+      card.dataset.name = p.name.toLowerCase();
+      card.dataset.age = p.age;
+      card.dataset.cat = cat;
+      card.innerHTML = `
+        <div class="card-image">
+          ${p.isNew ? '<span class="badge-new">NEW</span>' : ''}
+          <span>${p.emoji}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-category">${getCatName(cat)}</div>
+          <div class="card-title">${p.name}</div>
+          <div class="card-age">⚙️ גיל: ${p.age}</div>
+          ${p.link 
+            ? `<a href="${p.link}" target="_blank" rel="noopener noreferrer" onclick="window.open('${p.link}', '_blank'); return false;" class="card-link">🛒 קנה ב-AliExpress</a>`
+            : `<span class="card-link placeholder">🔗 קישור בקרוב...</span>`
+          }
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  });
+}
+
+function getCatName(cat) {
+  const names = { electronics: '🔌 אלקטרוניקה', robotics: '🤖 רובוטיקה', wood: '🪵 עץ', science: '🔬 מדע', art: '🎨 יצירה' };
+  return names[cat];
+}
+
+function showCategory(cat, btn) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const sections = ['electronics','robotics','wood','science','art'];
+  sections.forEach(s => {
+    const sec = document.getElementById('sec-' + s);
+    sec.style.display = (cat === 'all' || cat === s) ? 'block' : 'none';
+  });
+}
+
+function filterProducts() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const age = document.getElementById('ageFilter').value;
+  document.querySelectorAll('.product-card').forEach(card => {
+    const nameMatch = !q || card.dataset.name.includes(q);
+    const ageMatch = !age || card.dataset.age === age;
+    card.style.display = (nameMatch && ageMatch) ? 'flex' : 'none';
+  });
+}
+
+renderProducts();
+</script>
+</body>
+</html>
