@@ -1,3 +1,3 @@
-# Recent HTML projects: DIY kids store, 3D products, etrog AI | פרויקטים אחרונים
-
-MIT © 2026 [David Patlas](https://github.com/DavidPatlas-AI)
+# פרויקטים אחרונים — Recent HTML Projects
+אוסף פרויקטי HTML: חנות DIY לילדים, מוצרים תלת-ממדיים, בדיקת אתרוגים.
+**הרצה:** פתח `index.html`.
